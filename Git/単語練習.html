@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>10分漢字書き取り道場 改訂版</title>
+<style>
+:root{
+  --bg:#f6f7fb;--card:#fff;--ink:#111827;--muted:#64748b;--line:#dbe3ee;
+  --main:#4f46e5;--main2:#7c3aed;--ok:#16a34a;--bad:#e11d48;--warn:#f59e0b;
+  --soft:#eef2ff;--dark:#111827;--shadow:0 16px 42px rgba(15,23,42,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif;color:var(--ink);background:linear-gradient(135deg,#f8fafc,#fff,#eef2ff)}
+button,input{font-family:inherit}
+.app{max-width:1120px;margin:0 auto;padding:12px}
+.hero{display:grid;grid-template-columns:1fr 310px;gap:12px;background:rgba(255,255,255,.92);border:1px solid rgba(226,232,240,.9);border-radius:26px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:7px 12px;border-radius:999px;background:var(--soft);color:var(--main);font-weight:1000;font-size:14px}
+h1{margin:8px 0 5px;font-size:clamp(24px,4vw,38px);line-height:1.12;letter-spacing:-.04em}
+p{margin:0;color:var(--muted);line-height:1.55}
+.status{border-radius:22px;padding:14px;background:var(--dark);color:#fff}
+.statusTop{display:flex;justify-content:space-between;gap:10px}
+.level{font-size:34px;font-weight:1000;line-height:1}
+.bar{height:12px;border-radius:99px;overflow:hidden;background:#374151;margin:10px 0 7px}
+.bar>div{height:100%;width:0%;background:linear-gradient(90deg,#facc15,#fff);border-radius:99px;transition:.25s}
+.statGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.stat{border-radius:14px;background:rgba(255,255,255,.09);padding:8px 5px;text-align:center;font-size:11px;color:#cbd5e1}
+.stat b{display:block;color:#fff;font-size:19px}
+.card{background:rgba(255,255,255,.95);border:1px solid rgba(226,232,240,.95);border-radius:28px;box-shadow:var(--shadow);padding:14px}
+.topControls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+.leftControls,.rightControls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:16px;padding:12px 14px;font-weight:1000;cursor:pointer;background:var(--dark);color:#fff;min-height:44px;transition:.12s;touch-action:manipulation}
+.btn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.btn:active{transform:translateY(0) scale(.99)}
+.btn.primary{background:linear-gradient(135deg,var(--main),var(--main2))}
+.btn.ok{background:var(--ok)}
+.btn.bad{background:var(--bad)}
+.btn.warn{background:var(--warn)}
+.btn.light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.search{width:200px;max-width:45vw;padding:11px 13px;border-radius:15px;border:1px solid var(--line);outline:none;font-size:16px}
+.select{padding:11px 13px;border-radius:15px;border:1px solid var(--line);background:#fff;font-weight:900;max-width:220px}
+.workTop{display:grid;grid-template-columns:1fr auto;align-items:start;gap:12px;margin-bottom:8px}
+.modeBadge{display:inline-block;padding:6px 10px;border-radius:999px;background:#ecfeff;color:#0e7490;font-weight:1000;font-size:13px}
+.question{margin-top:6px;font-size:clamp(30px,5.5vw,58px);font-weight:1000;line-height:1.12;letter-spacing:.02em}
+.subq{margin-top:5px;font-size:16px;color:var(--muted);font-weight:800}
+.timerBox{min-width:145px;text-align:center;background:#fff7ed;border:1px solid #fed7aa;border-radius:20px;padding:11px}
+.timer{font-size:32px;font-weight:1000;color:#ea580c;line-height:1}
+.progressLine{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:#f8fafc;border:1px solid var(--line);padding:7px 10px;font-weight:900;font-size:13px;color:#475569}
+.pill.active{background:#eef2ff;border-color:#a5b4fc;color:#3730a3}
+.pill.done{background:#dcfce7;border-color:#86efac;color:#166534}
+.writeLayout{display:grid;grid-template-columns:1fr 250px;gap:12px;align-items:start}
+.canvasPanel{min-width:0}
+.drawBox{position:relative;width:min(74vh,100%,790px);aspect-ratio:1/1;margin:0 auto;background:#fff;border:5px solid #cbd5e1;border-radius:26px;box-shadow:inset 0 2px 12px rgba(15,23,42,.05),0 10px 24px rgba(15,23,42,.08);overflow:hidden;touch-action:none}
+.drawBox:before{content:"";position:absolute;left:50%;top:0;height:100%;border-left:2px dashed #dbe3ee;z-index:1}
+.drawBox:after{content:"";position:absolute;left:0;top:50%;width:100%;border-top:2px dashed #dbe3ee;z-index:1}
+.innerGuide{position:absolute;inset:8%;border:1px solid #e2e8f0;border-radius:16px;z-index:1;pointer-events:none}
+.hintChar{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(180px,42vw,485px);font-weight:1000;color:rgba(15,23,42,.08);line-height:1;user-select:none;z-index:1;pointer-events:none}
+.hintChar.peek{color:rgba(15,23,42,.48)}
+.hintWord{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-weight:1000;font-size:clamp(24px,5vw,52px);color:rgba(79,70,229,.10);user-select:none;z-index:1;pointer-events:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+.sidePanel{display:grid;gap:10px}
+.checkCard{border:1px solid var(--line);background:#fff;border-radius:22px;padding:13px}
+.checkScore{font-size:38px;font-weight:1000;line-height:1}
+.grade{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:18px;background:var(--soft);color:var(--main);font-size:30px;font-weight:1000;margin-right:8px}
+.msg{font-weight:1000;margin-top:7px}
+.advice{color:var(--muted);margin-top:6px;line-height:1.5;font-size:14px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.sessionEnd{text-align:center;padding:22px}
+.bigResult{font-size:clamp(34px,7vw,70px);font-weight:1000;letter-spacing:-.05em}
+.resultGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.resultItem{background:#f8fafc;border:1px solid var(--line);border-radius:18px;padding:14px}
+.resultItem b{display:block;font-size:28px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);background:#111827;color:white;border-radius:999px;padding:12px 18px;font-weight:1000;opacity:0;pointer-events:none;transition:.18s;z-index:99;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.flash{animation:flash .35s ease}
+@keyframes flash{0%{transform:scale(.98)}55%{transform:scale(1.025)}100%{transform:scale(1)}}
+@media(max-width:900px){
+  .hero,.workTop,.writeLayout{grid-template-columns:1fr}
+  .sidePanel{grid-template-columns:repeat(2,1fr)}
+  .drawBox{width:min(94vw,720px)}
+}
+@media(max-width:560px){
+  .app{padding:8px}
+  .hero,.card{border-radius:22px;padding:12px}
+  .statGrid,.resultGrid{grid-template-columns:repeat(2,1fr)}
+  .sidePanel{grid-template-columns:1fr}
+  .topControls{align-items:stretch}
+  .leftControls,.rightControls{width:100%}
+  .btn,.select,.search{flex:1;width:auto;max-width:none}
+  .actions{grid-template-columns:1fr}
+  .drawBox{width:94vw;border-width:4px;border-radius:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="hero">
+    <div>
+      <span class="badge">✍️ 10分漢字書き取り道場</span>
+      <h1>薄い見本 → 3秒見本 → 見本なし → 型チェック</h1>
+      <p>左メニューをなくして、書くスペースを最大化。型チェック64点以上なら自動で「できた」、それ未満は自動で苦手登録します。</p>
+    </div>
+    <div class="status">
+      <div class="statusTop">
+        <div>
+          <div style="color:#cbd5e1;font-weight:900">道場レベル</div>
+          <div class="level">Lv.<span id="level">1</span></div>
+        </div>
+        <div style="text-align:right;font-weight:1000">
+          <div style="color:#cbd5e1;font-size:13px">称号</div>
+          <div id="rank">見習い</div>
+        </div>
+      </div>
+      <div class="bar"><div id="xpBar"></div></div>
+      <div style="font-size:13px;color:#cbd5e1">EXP <span id="xpNow">0</span> / 100</div>
+      <div class="statGrid">
+        <div class="stat"><b id="masteredCount">0</b>習得</div>
+        <div class="stat"><b id="weakCount">0</b>苦手</div>
+        <div class="stat"><b id="bestCombo">0</b>最高連続</div>
+        <div class="stat"><b id="totalWrite">0</b>書いた回数</div>
+      </div>
+    </div>
+  </section>
+
+  <main class="card">
+    <div class="topControls">
+      <div class="leftControls">
+        <button class="btn primary" id="startBtn">10分練習スタート</button>
+        <button class="btn light" id="weakBtn">苦手だけ</button>
+        <button class="btn light" id="freeBtn">自由練習</button>
+      </div>
+      <div class="rightControls">
+        <input class="search" id="search" placeholder="漢字・熟語で検索">
+        <select class="select" id="kanjiSelect"></select>
+        <button class="btn light" id="resetBtn">リセット</button>
+      </div>
+    </div>
+    <section id="workArea"></section>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const KANJI=[
+['異','イ・こと',['異常','異文化','異なる'],'ちがう・普通と違う'],['遺','イ・ユイ',['遺産','遺伝','遺跡'],'のこす・のこされたもの'],['域','イキ',['地域','区域','領域'],'範囲・場所'],['宇','ウ',['宇宙','宇内'],'大きな空間'],['映','エイ・うつ',['映画','反映','映る'],'うつる・うつす'],['延','エン・の',['延期','延長','延びる'],'のばす・のびる'],['沿','エン・そ',['沿岸','沿線','沿う'],'そって進む'],['恩','オン',['恩人','恩返し','感恩'],'ありがたい気持ち'],['我','ガ・われ',['我慢','我々','自我'],'自分'],['灰','カイ・はい',['灰色','石灰','火山灰'],'燃えたあとに残る粉'],['拡','カク',['拡大','拡張','拡散'],'広げる'],['革','カク・かわ',['改革','革命','革製品'],'かわ・改める'],['閣','カク',['内閣','閣議','楼閣'],'政治の中心・高い建物'],['割','カツ・わ',['割合','割引','分割'],'わる・分ける'],['株','かぶ',['株式','株価','切り株'],'木の根元・会社の持ち分'],['干','カン・ほ',['干潮','干物','干す'],'かわかす・関わる'],['巻','カン・ま',['巻物','巻末','取り巻く'],'まく'],['看','カン',['看護','看板','看病'],'よく見る・世話する'],['簡','カン',['簡単','簡潔','簡易'],'手軽・むずかしくない'],['危','キ・あぶ',['危険','危機','危ない'],'あぶない'],['机','キ・つくえ',['机上','長机','学習机'],'つくえ'],['揮','キ',['指揮','発揮','揮発'],'ふるう・力を出す'],['貴','キ・たっと',['貴重','高貴','貴い'],'大切・身分が高い'],['疑','ギ・うたが',['疑問','疑う','容疑'],'本当かどうか迷う'],['吸','キュウ・す',['吸収','呼吸','吸う'],'すいこむ'],['供','キョウ・ク・そな',['供給','提供','子供'],'差し出す・いっしょに行く人'],['胸','キョウ・むね',['胸囲','胸中','胸'],'むね'],['郷','キョウ・ゴウ',['故郷','郷土','同郷'],'ふるさと'],['勤','キン・つと',['勤務','勤勉','勤める'],'働く・はげむ'],['筋','キン・すじ',['筋肉','道筋','筋道'],'すじ・流れ'],['系','ケイ',['体系','系列','太陽系'],'つながり'],['敬','ケイ・うやま',['尊敬','敬語','敬う'],'うやまう'],['警','ケイ',['警察','警告','警備'],'気をつける・守る'],['劇','ゲキ',['劇場','演劇','劇的'],'芝居・はげしい'],['激','ゲキ・はげ',['激流','激しい','感激'],'はげしい'],['穴','ケツ・あな',['穴場','洞穴','穴'],'あな'],['絹','ケン・きぬ',['絹糸','絹布','絹'],'きぬ'],['権','ケン・ゴン',['権利','権力','人権'],'力・認められた資格'],['憲','ケン',['憲法','立憲','憲章'],'国のきまり'],['源','ゲン・みなもと',['水源','資源','源'],'もとになるもの'],['厳','ゲン・きび',['厳重','厳しい','威厳'],'きびしい'],['己','コ・キ・おのれ',['自己','利己','己'],'自分'],['呼','コ・よ',['呼吸','呼ぶ','点呼'],'よぶ'],['誤','ゴ・あやま',['誤解','誤字','誤る'],'まちがえる'],['后','コウ',['皇后','太后'],'きさき'],['孝','コウ',['孝行','親孝行'],'親を大切にする'],['皇','コウ・オウ',['皇室','天皇','皇帝'],'天皇・王'],['紅','コウ・べに',['紅葉','口紅','紅色'],'赤い色'],['鋼','コウ・はがね',['鋼鉄','製鋼','鋼'],'はがね'],['刻','コク・きざ',['時刻','深刻','刻む'],'きざむ・時間'],['穀','コク',['穀物','米穀','雑穀'],'米や麦など'],['骨','コツ・ほね',['骨折','鉄骨','骨'],'ほね'],['困','コン・こま',['困難','困る','貧困'],'こまる'],['砂','サ・シャ・すな',['砂糖','砂浜','砂'],'すな'],['座','ザ・すわ',['座席','正座','座る'],'すわる場所'],['済','サイ・す',['経済','返済','済む'],'終わる・助ける'],['裁','サイ・た',['裁判','裁縫','裁く'],'判断する・布を切る'],['策','サク',['対策','政策','作戦'],'計画・方法'],['冊','サツ・サク',['冊子','別冊','一冊'],'本を数える言葉'],['蚕','サン・かいこ',['養蚕','蚕糸','蚕'],'かいこ'],['至','シ・いた',['至急','夏至','至る'],'いたる'],['私','シ・わたし',['私立','私用','私'],'わたし・自分'],['姿','シ・すがた',['姿勢','姿','容姿'],'すがた'],['視','シ',['視力','無視','視点'],'見る'],['詞','シ',['歌詞','品詞','作詞'],'ことば'],['誌','シ',['雑誌','日誌','誌面'],'書き記したもの'],['磁','ジ',['磁石','磁力','磁気'],'じしゃくの力'],['射','シャ・い',['発射','注射','射る'],'うつ・放つ'],['捨','シャ・す',['捨てる','取捨','四捨五入'],'すてる'],['尺','シャク',['尺度','巻尺','尺八'],'長さの単位'],['若','ジャク・ニャク・わか',['若者','若干','若い'],'わかい'],['樹','ジュ',['樹木','樹立','果樹'],'木'],['収','シュウ・おさ',['収入','回収','収める'],'集めて中に入れる'],['宗','シュウ・ソウ',['宗教','宗派','宗家'],'中心となる教え'],['就','シュウ・つ',['就職','就任','就く'],'仕事や地位につく'],['衆','シュウ',['大衆','民衆','観衆'],'多くの人'],['従','ジュウ・したが',['従業員','従う','服従'],'したがう'],['縦','ジュウ・たて',['縦横','縦書き','縦'],'たて'],['縮','シュク・ちぢ',['縮小','短縮','縮む'],'ちぢむ'],['熟','ジュク・う',['成熟','熟語','熟れる'],'十分にできあがる'],['純','ジュン',['純粋','純情','純白'],'まじりけがない'],['処','ショ',['処理','処分','対処'],'物事をさばく'],['署','ショ',['警察署','税務署','署名'],'役所・名前を書く'],['諸','ショ',['諸国','諸問題','諸君'],'いろいろな'],['除','ジョ・のぞ',['除外','掃除','除く'],'のぞく'],['承','ショウ・うけたまわ',['承知','承認','継承'],'受け入れる'],['将','ショウ',['将来','大将','将棋'],'これから・ひきいる人'],['傷','ショウ・きず',['負傷','傷口','傷'],'きず'],['障','ショウ・さわ',['障害','故障','障る'],'じゃまになる'],['城','ジョウ・しろ',['城下町','城','築城'],'しろ'],['蒸','ジョウ・む',['蒸気','蒸発','蒸す'],'むす・水が気体になる'],['針','シン・はり',['針金','方針','秒針'],'はり'],['仁','ジン・ニ',['仁義','仁愛'],'思いやり'],['垂','スイ・た',['垂直','垂れる','雨垂れ'],'たれる'],['推','スイ・お',['推薦','推理','推す'],'おす・考えて決める'],['寸','スン',['寸法','一寸','寸前'],'短い長さ'],['盛','セイ・ジョウ・も',['盛大','繁盛','盛る'],'さかん・もる'],['聖','セイ',['聖書','神聖','聖火'],'けがれがない・尊い'],['誠','セイ・まこと',['誠実','誠意','誠'],'まごころ'],['宣','セン',['宣言','宣伝','宣告'],'広く知らせる'],['専','セン',['専門','専用','専念'],'それだけに集中する'],['泉','セン・いずみ',['温泉','泉','源泉'],'水がわき出る所'],['洗','セン・あら',['洗濯','手洗い','洗う'],'あらう'],['染','セン・そ',['染色','感染','染める'],'色がつく・うつる'],['善','ゼン・よ',['善意','改善','善い'],'よい'],['奏','ソウ・かな',['演奏','合奏','奏でる'],'音楽をかなでる'],['窓','ソウ・まど',['窓口','車窓','窓'],'まど'],['創','ソウ・つく',['創造','創立','創る'],'新しく作る'],['装','ソウ・ショウ・よそお',['服装','装置','装う'],'身につける・かざる'],['層','ソウ',['地層','階層','高層'],'重なり'],['操','ソウ・あやつ',['操作','操縦','操る'],'あやつる'],['蔵','ゾウ・くら',['冷蔵','貯蔵','蔵'],'しまう場所'],['臓','ゾウ',['心臓','内臓','臓器'],'体の中の器官'],['存','ソン・ゾン',['存在','保存','存続'],'ある・のこす'],['尊','ソン・たっと',['尊敬','尊重','尊い'],'大切にする'],['宅','タク',['住宅','帰宅','自宅'],'家'],['担','タン・かつ',['担当','負担','担う'],'受け持つ'],['探','タン・さが',['探検','探す','探求'],'さがす'],['誕','タン',['誕生日','誕生','生誕'],'生まれる'],['段','ダン',['階段','段落','手段'],'区切り・階'],['暖','ダン・あたた',['暖房','温暖','暖かい'],'あたたかい'],['値','チ・ね・あたい',['値段','価値','数値'],'ねだん・価値'],['宙','チュウ',['宇宙','宙返り','空中'],'空間'],['忠','チュウ',['忠実','忠告','忠義'],'まごころを尽くす'],['著','チョ・あらわ',['著者','著名','著す'],'本を書く・目立つ'],['庁','チョウ',['県庁','官庁','気象庁'],'役所'],['頂','チョウ・いただ',['山頂','頂点','頂く'],'一番上'],['潮','チョウ・しお',['潮流','満潮','潮'],'しおの流れ'],['賃','チン',['賃金','運賃','家賃'],'代金'],['痛','ツウ・いた',['頭痛','痛い','苦痛'],'いたい'],['展','テン',['展開','発展','展示'],'広げる'],['討','トウ・う',['討論','検討','討つ'],'話し合う・攻める'],['党','トウ',['政党','党員','野党'],'同じ考えの集まり'],['糖','トウ',['砂糖','糖分','糖質'],'あまい成分'],['届','とど',['届ける','届く','届出'],'着く・知らせる'],['難','ナン・むずか',['困難','難問','難しい'],'むずかしい'],['乳','ニュウ・ちち',['牛乳','乳児','乳製品'],'ちち・ミルク'],['認','ニン・みと',['認める','確認','認識'],'たしかめる'],['納','ノウ・ナッ・おさ',['納品','収納','納める'],'しまう・おさめる'],['脳','ノウ',['脳内','頭脳','脳'],'頭の中の大切な器官'],['派','ハ',['派遣','派手','流派'],'わかれた仲間'],['拝','ハイ・おが',['拝見','参拝','拝む'],'うやまう'],['背','ハイ・せ',['背景','背中','背負う'],'せなか'],['肺','ハイ',['肺炎','肺活量','肺'],'呼吸する器官'],['俳','ハイ',['俳句','俳優','俳人'],'芸をする人'],['班','ハン',['班長','班別','当番班'],'小さなグループ'],['晩','バン',['今晩','晩年','晩ご飯'],'夕方から夜'],['否','ヒ・いな',['否定','安否','否む'],'そうではない'],['批','ヒ',['批判','批評','批准'],'よしあしを判断する'],['秘','ヒ・ひ',['秘密','秘書','神秘'],'かくす'],['腹','フク・はら',['腹痛','空腹','腹'],'おなか'],['奮','フン・ふる',['奮闘','興奮','奮う'],'力を出す'],['並','ヘイ・なみ・なら',['並行','並ぶ','並木'],'ならぶ'],['陛','ヘイ',['陛下'],'天皇などへの敬称'],['閉','ヘイ・と',['閉店','閉じる','密閉'],'しめる'],['片','ヘン・かた',['片道','破片','片付け'],'一方・一部'],['補','ホ・おぎな',['補助','補給','補う'],'足りない所を足す'],['暮','ボ・く',['暮らす','夕暮れ','歳暮'],'くらす・日が暮れる'],['宝','ホウ・たから',['宝石','国宝','宝'],'たから'],['訪','ホウ・おとず',['訪問','来訪','訪れる'],'たずねる'],['亡','ボウ・モウ・な',['死亡','亡命','亡くなる'],'なくなる'],['忘','ボウ・わす',['忘年会','忘れる','忘却'],'わすれる'],['棒','ボウ',['鉄棒','棒線','棒'],'細長いもの'],['枚','マイ',['一枚','枚数','二枚目'],'薄いものを数える'],['幕','マク・バク',['開幕','幕府','字幕'],'ぬの・はじまり/終わり'],['密','ミツ',['秘密','密集','密度'],'すき間が少ない'],['盟','メイ',['同盟','連盟','加盟'],'約束した仲間'],['模','モ・ボ',['模様','模型','模範'],'手本・形'],['訳','ヤク・わけ',['翻訳','訳す','言い訳'],'意味・理由'],['郵','ユウ',['郵便','郵送','郵便局'],'手紙などを送る'],['優','ユウ・やさ',['優勝','優しい','優秀'],'すぐれている・やさしい'],['預','ヨ・あず',['預金','預ける','預かる'],'あずける'],['幼','ヨウ・おさな',['幼児','幼い','幼虫'],'おさない'],['欲','ヨク・ほっ',['欲望','食欲','欲しい'],'ほしいと思う'],['翌','ヨク',['翌日','翌朝','翌年'],'次の'],['乱','ラン・みだ',['混乱','乱れる','反乱'],'みだれる'],['卵','ラン・たまご',['卵黄','産卵','卵'],'たまご'],['覧','ラン',['一覧','観覧','展覧会'],'見る'],['裏','リ・うら',['裏側','表裏','裏'],'うら'],['律','リツ・リチ',['規律','法律','旋律'],'きまり'],['臨','リン・のぞ',['臨時','臨海','臨む'],'その場に向かう'],['朗','ロウ・ほが',['朗読','明朗','朗らか'],'明るい'],['論','ロン',['議論','論文','結論'],'筋道を立てて話す']
+].map(([k,yomi,words,meaning])=>({k,yomi,words,meaning,kun:makeKun(k,words,yomi)}));
+
+function makeKun(k,words,yomi){
+  const map={
+    "暖":[["□かい","暖かい"],["□める","暖める"]],"認":[["□める","認める"]],
+    "納":[["□める","納める"],["□まる","納まる"]],"疑":[["□う","疑う"]],
+    "訪":[["□れる","訪れる"],["□ねる","訪ねる"]],"厳":[["□しい","厳しい"]],
+    "優":[["□しい","優しい"],["□れる","優れる"]],"暮":[["□らす","暮らす"],["□れる","暮れる"]],
+    "忘":[["□れる","忘れる"]],"閉":[["□じる","閉じる"],["□める","閉める"]],
+    "届":[["□く","届く"],["□ける","届ける"]],"探":[["□す","探す"]],
+    "洗":[["□う","洗う"]],"染":[["□める","染める"],["□まる","染まる"]],
+    "創":[["□る","創る"]],"操":[["□る","操る"]],"捨":[["□てる","捨てる"]],
+    "射":[["□る","射る"]],"巻":[["□く","巻く"]],"割":[["□る","割る"],["□れる","割れる"]],
+    "延":[["□びる","延びる"],["□ばす","延ばす"]],"沿":[["□う","沿う"]],
+    "映":[["□る","映る"],["□す","映す"]],"供":[["□える","供える"]],
+    "収":[["□める","収める"]],"従":[["□う","従う"]],"縮":[["□む","縮む"],["□める","縮める"]],
+    "盛":[["□る","盛る"]],"頂":[["□く","頂く"]],"痛":[["□い","痛い"],["□む","痛む"]],
+    "討":[["□つ","討つ"]],"並":[["□ぶ","並ぶ"],["□べる","並べる"]],
+    "補":[["□う","補う"]],"訳":[["□す","訳す"]],"預":[["□ける","預ける"],["□かる","預かる"]],
+    "幼":[["□い","幼い"]],"乱":[["□れる","乱れる"],["□す","乱す"]],
+    "臨":[["□む","臨む"]],"朗":[["□らか","朗らか"]],"呼":[["□ぶ","呼ぶ"]],
+    "誤":[["□る","誤る"]],"困":[["□る","困る"]],"座":[["□る","座る"]],
+    "裁":[["□く","裁く"]],"至":[["□る","至る"]],"除":[["□く","除く"]],
+    "垂":[["□れる","垂れる"]],"推":[["□す","推す"]],"尊":[["□い","尊い"],["□ぶ","尊ぶ"]]
+  };
+  if(map[k])return map[k].map(x=>({q:x[0],full:x[1]}));
+  const kunWord=words.find(w=>w.includes(k)&&w.length>=2);
+  return kunWord?[{q:kunWord.replace(k,"□"),full:kunWord}]:[];
+}
+
+
+const READING_MAP={
+  "異常":"いじょう","異文化":"いぶんか","異なる":"ことなる",
+  "遺産":"いさん","遺伝":"いでん","遺跡":"いせき",
+  "地域":"ちいき","区域":"くいき","領域":"りょういき",
+  "宇宙":"うちゅう","宇内":"うだい",
+  "映画":"えいが","反映":"はんえい","映る":"うつる",
+  "延期":"えんき","延長":"えんちょう","延びる":"のびる",
+  "沿岸":"えんがん","沿線":"えんせん","沿う":"そう",
+  "恩人":"おんじん","恩返し":"おんがえし","感恩":"かんおん",
+  "我慢":"がまん","我々":"われわれ","自我":"じが",
+  "灰色":"はいいろ","石灰":"せっかい","火山灰":"かざんばい",
+  "拡大":"かくだい","拡張":"かくちょう","拡散":"かくさん",
+  "改革":"かいかく","革命":"かくめい","革製品":"かわせいひん",
+  "内閣":"ないかく","閣議":"かくぎ","楼閣":"ろうかく",
+  "割合":"わりあい","割引":"わりびき","分割":"ぶんかつ",
+  "株式":"かぶしき","株価":"かぶか","切り株":"きりかぶ",
+  "干潮":"かんちょう","干物":"ひもの","干す":"ほす",
+  "巻物":"まきもの","巻末":"かんまつ","取り巻く":"とりまく",
+  "看護":"かんご","看板":"かんばん","看病":"かんびょう",
+  "簡単":"かんたん","簡潔":"かんけつ","簡易":"かんい",
+  "危険":"きけん","危機":"きき","危ない":"あぶない",
+  "机上":"きじょう","長机":"ながづくえ","学習机":"がくしゅうづくえ",
+  "指揮":"しき","発揮":"はっき","揮発":"きはつ",
+  "貴重":"きちょう","高貴":"こうき","貴い":"とうとい",
+  "疑問":"ぎもん","疑う":"うたがう","容疑":"ようぎ",
+  "吸収":"きゅうしゅう","呼吸":"こきゅう","吸う":"すう",
+  "供給":"きょうきゅう","提供":"ていきょう","子供":"こども",
+  "胸囲":"きょうい","胸中":"きょうちゅう","胸":"むね",
+  "故郷":"こきょう","郷土":"きょうど","同郷":"どうきょう",
+  "勤務":"きんむ","勤勉":"きんべん","勤める":"つとめる",
+  "筋肉":"きんにく","道筋":"みちすじ","筋道":"すじみち",
+  "体系":"たいけい","系列":"けいれつ","太陽系":"たいようけい",
+  "尊敬":"そんけい","敬語":"けいご","敬う":"うやまう",
+  "警察":"けいさつ","警告":"けいこく","警備":"けいび",
+  "劇場":"げきじょう","演劇":"えんげき","劇的":"げきてき",
+  "激流":"げきりゅう","激しい":"はげしい","感激":"かんげき",
+  "穴場":"あなば","洞穴":"どうけつ","穴":"あな",
+  "絹糸":"けんし","絹布":"けんぷ","絹":"きぬ",
+  "権利":"けんり","権力":"けんりょく","人権":"じんけん",
+  "憲法":"けんぽう","立憲":"りっけん","憲章":"けんしょう",
+  "水源":"すいげん","資源":"しげん","源":"みなもと",
+  "厳重":"げんじゅう","厳しい":"きびしい","威厳":"いげん",
+  "自己":"じこ","利己":"りこ","己":"おのれ",
+  "呼ぶ":"よぶ","点呼":"てんこ",
+  "誤解":"ごかい","誤字":"ごじ","誤る":"あやまる",
+  "皇后":"こうごう","太后":"たいこう","孝行":"こうこう","親孝行":"おやこうこう",
+  "皇室":"こうしつ","天皇":"てんのう","皇帝":"こうてい",
+  "紅葉":"こうよう","口紅":"くちべに","紅色":"べにいろ",
+  "鋼鉄":"こうてつ","製鋼":"せいこう","鋼":"はがね",
+  "時刻":"じこく","深刻":"しんこく","刻む":"きざむ",
+  "穀物":"こくもつ","米穀":"べいこく","雑穀":"ざっこく",
+  "骨折":"こっせつ","鉄骨":"てっこつ","骨":"ほね",
+  "困難":"こんなん","困る":"こまる","貧困":"ひんこん",
+  "砂糖":"さとう","砂浜":"すなはま","砂":"すな",
+  "座席":"ざせき","正座":"せいざ","座る":"すわる",
+  "経済":"けいざい","返済":"へんさい","済む":"すむ",
+  "裁判":"さいばん","裁縫":"さいほう","裁く":"さばく",
+  "対策":"たいさく","政策":"せいさく","作戦":"さくせん",
+  "冊子":"さっし","別冊":"べっさつ","一冊":"いっさつ",
+  "養蚕":"ようさん","蚕糸":"さんし","蚕":"かいこ",
+  "至急":"しきゅう","夏至":"げし","至る":"いたる",
+  "私立":"しりつ","私用":"しよう","私":"わたし",
+  "姿勢":"しせい","姿":"すがた","容姿":"ようし",
+  "視力":"しりょく","無視":"むし","視点":"してん",
+  "歌詞":"かし","品詞":"ひんし","作詞":"さくし",
+  "雑誌":"ざっし","日誌":"にっし","誌面":"しめん",
+  "磁石":"じしゃく","磁力":"じりょく","磁気":"じき",
+  "発射":"はっしゃ","注射":"ちゅうしゃ","射る":"いる",
+  "捨てる":"すてる","取捨":"しゅしゃ","四捨五入":"ししゃごにゅう",
+  "尺度":"しゃくど","巻尺":"まきじゃく","尺八":"しゃくはち",
+  "若者":"わかもの","若干":"じゃっかん","若い":"わかい",
+  "樹木":"じゅもく","樹立":"じゅりつ","果樹":"かじゅ",
+  "収入":"しゅうにゅう","回収":"かいしゅう","収める":"おさめる",
+  "宗教":"しゅうきょう","宗派":"しゅうは","宗家":"そうけ",
+  "就職":"しゅうしょく","就任":"しゅうにん","就く":"つく",
+  "大衆":"たいしゅう","民衆":"みんしゅう","観衆":"かんしゅう",
+  "従業員":"じゅうぎょういん","従う":"したがう","服従":"ふくじゅう",
+  "縦横":"じゅうおう","縦書き":"たてがき","縦":"たて",
+  "縮小":"しゅくしょう","短縮":"たんしゅく","縮む":"ちぢむ",
+  "成熟":"せいじゅく","熟語":"じゅくご","熟れる":"うれる",
+  "純粋":"じゅんすい","純情":"じゅんじょう","純白":"じゅんぱく",
+  "処理":"しょり","処分":"しょぶん","対処":"たいしょ",
+  "警察署":"けいさつしょ","税務署":"ぜいむしょ","署名":"しょめい",
+  "諸国":"しょこく","諸問題":"しょもんだい","諸君":"しょくん",
+  "除外":"じょがい","掃除":"そうじ","除く":"のぞく",
+  "承知":"しょうち","承認":"しょうにん","継承":"けいしょう",
+  "将来":"しょうらい","大将":"たいしょう","将棋":"しょうぎ",
+  "負傷":"ふしょう","傷口":"きずぐち","傷":"きず",
+  "障害":"しょうがい","故障":"こしょう","障る":"さわる",
+  "城下町":"じょうかまち","城":"しろ","築城":"ちくじょう",
+  "蒸気":"じょうき","蒸発":"じょうはつ","蒸す":"むす",
+  "針金":"はりがね","方針":"ほうしん","秒針":"びょうしん",
+  "仁義":"じんぎ","仁愛":"じんあい",
+  "垂直":"すいちょく","垂れる":"たれる","雨垂れ":"あまだれ",
+  "推薦":"すいせん","推理":"すいり","推す":"おす",
+  "寸法":"すんぽう","一寸":"いっすん","寸前":"すんぜん",
+  "盛大":"せいだい","繁盛":"はんじょう","盛る":"もる",
+  "聖書":"せいしょ","神聖":"しんせい","聖火":"せいか",
+  "誠実":"せいじつ","誠意":"せいい","誠":"まこと",
+  "宣言":"せんげん","宣伝":"せんでん","宣告":"せんこく",
+  "専門":"せんもん","専用":"せんよう","専念":"せんねん",
+  "温泉":"おんせん","泉":"いずみ","源泉":"げんせん",
+  "洗濯":"せんたく","手洗い":"てあらい","洗う":"あらう",
+  "染色":"せんしょく","感染":"かんせん","染める":"そめる",
+  "善意":"ぜんい","改善":"かいぜん","善い":"よい",
+  "演奏":"えんそう","合奏":"がっそう","奏でる":"かなでる",
+  "窓口":"まどぐち","車窓":"しゃそう","窓":"まど",
+  "創造":"そうぞう","創立":"そうりつ","創る":"つくる",
+  "服装":"ふくそう","装置":"そうち","装う":"よそおう",
+  "地層":"ちそう","階層":"かいそう","高層":"こうそう",
+  "操作":"そうさ","操縦":"そうじゅう","操る":"あやつる",
+  "冷蔵":"れいぞう","貯蔵":"ちょぞう","蔵":"くら",
+  "心臓":"しんぞう","内臓":"ないぞう","臓器":"ぞうき",
+  "存在":"そんざい","保存":"ほぞん","存続":"そんぞく",
+  "尊重":"そんちょう","尊い":"とうとい",
+  "住宅":"じゅうたく","帰宅":"きたく","自宅":"じたく",
+  "担当":"たんとう","負担":"ふたん","担う":"になう",
+  "探検":"たんけん","探す":"さがす","探求":"たんきゅう",
+  "誕生日":"たんじょうび","誕生":"たんじょう","生誕":"せいたん",
+  "階段":"かいだん","段落":"だんらく","手段":"しゅだん",
+  "暖房":"だんぼう","温暖":"おんだん","暖かい":"あたたかい",
+  "値段":"ねだん","価値":"かち","数値":"すうち",
+  "宙返り":"ちゅうがえり","空中":"くうちゅう",
+  "忠実":"ちゅうじつ","忠告":"ちゅうこく","忠義":"ちゅうぎ",
+  "著者":"ちょしゃ","著名":"ちょめい","著す":"あらわす",
+  "県庁":"けんちょう","官庁":"かんちょう","気象庁":"きしょうちょう",
+  "山頂":"さんちょう","頂点":"ちょうてん","頂く":"いただく",
+  "潮流":"ちょうりゅう","満潮":"まんちょう","潮":"しお",
+  "賃金":"ちんぎん","運賃":"うんちん","家賃":"やちん",
+  "頭痛":"ずつう","痛い":"いたい","苦痛":"くつう",
+  "展開":"てんかい","発展":"はってん","展示":"てんじ",
+  "討論":"とうろん","検討":"けんとう","討つ":"うつ",
+  "政党":"せいとう","党員":"とういん","野党":"やとう",
+  "糖分":"とうぶん","糖質":"とうしつ",
+  "届ける":"とどける","届く":"とどく","届出":"とどけで",
+  "難問":"なんもん","難しい":"むずかしい",
+  "牛乳":"ぎゅうにゅう","乳児":"にゅうじ","乳製品":"にゅうせいひん",
+  "認める":"みとめる","確認":"かくにん","認識":"にんしき",
+  "納品":"のうひん","収納":"しゅうのう","納める":"おさめる",
+  "脳内":"のうない","頭脳":"ずのう","脳":"のう",
+  "派遣":"はけん","派手":"はで","流派":"りゅうは",
+  "拝見":"はいけん","参拝":"さんぱい","拝む":"おがむ",
+  "背景":"はいけい","背中":"せなか","背負う":"せおう",
+  "肺炎":"はいえん","肺活量":"はいかつりょう","肺":"はい",
+  "俳句":"はいく","俳優":"はいゆう","俳人":"はいじん",
+  "班長":"はんちょう","班別":"はんべつ","当番班":"とうばんはん",
+  "今晩":"こんばん","晩年":"ばんねん","晩ご飯":"ばんごはん",
+  "否定":"ひてい","安否":"あんぴ","否む":"いなむ",
+  "批判":"ひはん","批評":"ひひょう","批准":"ひじゅん",
+  "秘密":"ひみつ","秘書":"ひしょ","神秘":"しんぴ",
+  "腹痛":"ふくつう","空腹":"くうふく","腹":"はら",
+  "奮闘":"ふんとう","興奮":"こうふん","奮う":"ふるう",
+  "並行":"へいこう","並ぶ":"ならぶ","並木":"なみき",
+  "陛下":"へいか","閉店":"へいてん","閉じる":"とじる","密閉":"みっぺい",
+  "片道":"かたみち","破片":"はへん","片付け":"かたづけ",
+  "補助":"ほじょ","補給":"ほきゅう","補う":"おぎなう",
+  "暮らす":"くらす","夕暮れ":"ゆうぐれ","歳暮":"せいぼ",
+  "宝石":"ほうせき","国宝":"こくほう","宝":"たから",
+  "訪問":"ほうもん","来訪":"らいほう","訪れる":"おとずれる",
+  "死亡":"しぼう","亡命":"ぼうめい","亡くなる":"なくなる",
+  "忘年会":"ぼうねんかい","忘れる":"わすれる","忘却":"ぼうきゃく",
+  "鉄棒":"てつぼう","棒線":"ぼうせん","棒":"ぼう",
+  "一枚":"いちまい","枚数":"まいすう","二枚目":"にまいめ",
+  "開幕":"かいまく","幕府":"ばくふ","字幕":"じまく",
+  "密集":"みっしゅう","密度":"みつど",
+  "同盟":"どうめい","連盟":"れんめい","加盟":"かめい",
+  "模様":"もよう","模型":"もけい","模範":"もはん",
+  "翻訳":"ほんやく","訳す":"やくす","言い訳":"いいわけ",
+  "郵便":"ゆうびん","郵送":"ゆうそう","郵便局":"ゆうびんきょく",
+  "優勝":"ゆうしょう","優しい":"やさしい","優秀":"ゆうしゅう",
+  "預金":"よきん","預ける":"あずける","預かる":"あずかる",
+  "幼児":"ようじ","幼い":"おさない","幼虫":"ようちゅう",
+  "欲望":"よくぼう","食欲":"しょくよく","欲しい":"ほしい",
+  "翌日":"よくじつ","翌朝":"よくあさ","翌年":"よくねん",
+  "混乱":"こんらん","乱れる":"みだれる","反乱":"はんらん",
+  "卵黄":"らんおう","産卵":"さんらん","卵":"たまご",
+  "一覧":"いちらん","観覧":"かんらん","展覧会":"てんらんかい",
+  "裏側":"うらがわ","表裏":"ひょうり","裏":"うら",
+  "規律":"きりつ","法律":"ほうりつ","旋律":"せんりつ",
+  "臨時":"りんじ","臨海":"りんかい","臨む":"のぞむ",
+  "朗読":"ろうどく","明朗":"めいろう","朗らか":"ほがらか",
+  "議論":"ぎろん","論文":"ろんぶん","結論":"けつろん"
+};
+function kanaHint(t){
+  if(READING_MAP[t.full]) return READING_MAP[t.full];
+  if(t.type==="kun") return t.prompt.replace("□","○");
+  return t.prompt.replace("□","○");
+}
+function promptLabel(t){
+  return phase>=2 ? `読み：<b>${kanaHint(t)}</b>` : `完成：<b>${t.full}</b>`;
+}
+function bottomHintText(t){
+  return phase>=2 ? kanaHint(t) : t.full;
+}
+
+const LS="kanji-writing-dojo-v2-flow";
+const PASS_SCORE=64;
+let state=load();
+let session=null,current=null,phase=0,canvas=null,ctx=null,drawing=false,checkResult=null,timerId=null;
+
+function defaultState(){return{xp:0,combo:0,bestCombo:0,totalWrite:0,selected:null,records:{},history:[]}}
+function load(){try{return Object.assign(defaultState(),JSON.parse(localStorage.getItem(LS)||"{}"))}catch{return defaultState()}}
+function save(){localStorage.setItem(LS,JSON.stringify(state))}
+function rec(k){state.records[k] ||= {stage:0,practice:0,success:0,fail:0,weak:false,mastered:false,weakHp:3,streak:0,last:null,next:null};return state.records[k]}
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function addDays(n){const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function level(){return Math.floor((state.xp||0)/100)+1}
+function rank(){const lv=level(),m=countMastered();if(m>=KANJI.length)return"完全制覇";if(m>=120)return"六年漢字マスター";if(lv>=20)return"漢字ファイター";if(lv>=10)return"書き取り隊";if(lv>=4)return"筆ならし";return"見習い"}
+function countMastered(){return KANJI.filter(x=>rec(x.k).mastered).length}
+function countWeak(){return KANJI.filter(x=>rec(x.k).weak).length}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1500)}
+function xp(n){state.xp=(state.xp||0)+n;save();updateHeader()}
+function updateHeader(){
+  document.getElementById("level").textContent=level();
+  document.getElementById("rank").textContent=rank();
+  document.getElementById("xpNow").textContent=(state.xp||0)%100;
+  document.getElementById("xpBar").style.width=((state.xp||0)%100)+"%";
+  document.getElementById("masteredCount").textContent=countMastered();
+  document.getElementById("weakCount").textContent=countWeak();
+  document.getElementById("bestCombo").textContent=state.bestCombo||0;
+  document.getElementById("totalWrite").textContent=state.totalWrite||0;
+}
+function allTasks(){
+  const arr=[];
+  KANJI.forEach(k=>{
+    k.words.forEach(w=>arr.push({type:"jukugo",kanji:k,prompt:w.replace(k.k,"□"),full:w,answer:k.k}));
+    k.kun.forEach(o=>arr.push({type:"kun",kanji:k,prompt:o.q,full:o.full,answer:k.k}));
+  });
+  return arr;
+}
+function tasksForKanji(k){
+  const data=KANJI.find(x=>x.k===k)||KANJI[0];
+  const arr=[];
+  data.words.forEach(w=>arr.push({type:"jukugo",kanji:data,prompt:w.replace(data.k,"□"),full:w,answer:data.k}));
+  data.kun.forEach(o=>arr.push({type:"kun",kanji:data,prompt:o.q,full:o.full,answer:data.k}));
+  if(!arr.length)arr.push({type:"jukugo",kanji:data,prompt:data.words[0].replace(data.k,"□"),full:data.words[0],answer:data.k});
+  return arr;
+}
+function chooseWeightedTask(kind="daily"){
+  const tasks=allTasks(),pool=[],today=todayStr();
+  tasks.forEach(t=>{
+    const r=rec(t.kanji.k);let w=1;
+    if(kind==="weak")w=r.weak?16:0;
+    else{
+      if(r.weak)w+=10;
+      if(r.next&&r.next<=today)w+=6;
+      if(r.fail>0)w+=Math.min(8,r.fail*2);
+      if(r.stage>0&&!r.mastered)w+=3;
+      if(!r.practice)w+=2;
+      if(r.mastered)w*=.25;
+    }
+    if(t.type==="kun")w*=1.2;
+    for(let i=0;i<Math.max(0,Math.round(w));i++)pool.push(t);
+  });
+  return pool.length?pool[Math.floor(Math.random()*pool.length)]:tasks[Math.floor(Math.random()*tasks.length)];
+}
+function buildSession(kind="daily"){
+  const tasks=[];
+  for(let i=0;i<10;i++)tasks.push(chooseWeightedTask(kind));
+  return{kind,tasks,index:0,seconds:600,ok:0,ng:0,done:false};
+}
+function setMode(m){
+  if(m==="daily"){session=buildSession("daily");phase=0;current=session.tasks[0];renderPractice();startTimer()}
+  if(m==="weak"){session=buildSession("weak");phase=0;current=session.tasks[0];renderPractice();startTimer()}
+  if(m==="free"){session=null;phase=0;current=chooseWeightedTask("daily");renderPractice(false);stopTimer()}
+  if(m==="home")renderHome();
+}
+function startTimer(){
+  stopTimer();
+  timerId=setInterval(()=>{
+    if(!session||session.done)return;
+    session.seconds--;
+    const el=document.getElementById("timeLeft");
+    if(el)el.textContent=Math.max(0,Math.floor(session.seconds/60))+":"+String(Math.max(0,session.seconds%60)).padStart(2,"0");
+    if(session.seconds<=0)endSession();
+  },1000);
+}
+function stopTimer(){if(timerId)clearInterval(timerId);timerId=null}
+function fillSelect(){
+  const q=document.getElementById("search").value.trim();
+  const list=KANJI.filter(x=>!q||[x.k,x.yomi,x.meaning,...x.words,...x.kun.map(o=>o.full)].join(" ").includes(q));
+  const sel=document.getElementById("kanjiSelect");
+  sel.innerHTML=list.map(x=>`<option value="${x.k}" ${state.selected===x.k?"selected":""}>${x.k}　${x.words[0]||""}</option>`).join("");
+}
+function renderHome(){
+  stopTimer();updateHeader();fillSelect();
+  document.getElementById("workArea").innerHTML=`
+    <div class="workTop">
+      <div>
+        <span class="modeBadge">今日のおすすめ</span>
+        <div class="question">1問ずつ、3段階で書き取り練習</div>
+        <div class="subq">流れ：薄い文字を見ながら練習 → 3秒見本を表示しながら練習 → 見本なしで書き取り（ひらがな表示）→ 型チェック</div>
+      </div>
+      <div class="timerBox"><div style="font-weight:1000;color:#9a3412">目安</div><div class="timer">10分</div></div>
+    </div>
+    <div class="progressLine">
+      <span class="pill">🔥 苦手 ${countWeak()}字</span>
+      <span class="pill">✅ 習得 ${countMastered()}字</span>
+      <span class="pill">✍️ 累計 ${state.totalWrite||0}回</span>
+      <span class="pill">判定基準 ${PASS_SCORE}点以上</span>
+    </div>
+    <div class="sessionEnd">
+      <div class="bigResult">書く場所を広くした改訂版</div>
+      <p>下の「10分練習スタート」を押すと、1問ごとに自動で3段階の練習へ進みます。最後の型チェックで64点以上なら自動で成功、それ未満なら自動で苦手登録します。</p>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px">
+        <button class="btn primary" onclick="setMode('daily')">10分練習スタート</button>
+        <button class="btn light" onclick="setMode('weak')">苦手だけ練習</button>
+      </div>
+    </div>`;
+}
+function phaseName(){return["薄い文字を見ながら練習","3秒見本を表示しながら練習","見本なしで書き取り","型チェック"][phase]||"型チェック"}
+function hintStyle(){
+  if(phase===0)return"flex";
+  if(phase===1)return"flex";
+  return"none";
+}
+function hintClass(){return phase===1?"hintChar peek":"hintChar"}
+function renderPractice(){
+  updateHeader();fillSelect();checkResult=null;
+  const t=current||chooseWeightedTask("daily");current=t;
+  const r=rec(t.answer);
+  const step=session?`${session.index+1}/${session.tasks.length}`:"自由練習";
+  document.getElementById("workArea").innerHTML=`
+    <div class="workTop">
+      <div>
+        <span class="modeBadge">${phaseName()}</span>
+        <div class="question">${t.prompt}</div>
+        <div class="subq">${promptLabel(t)}　書く漢字：<b>？</b>　形式：${t.type==="kun"?"訓読み穴うめ":"熟語穴うめ"}</div>
+      </div>
+      <div class="timerBox">
+        <div style="font-weight:1000;color:#9a3412">${session?"残り時間":"練習"}</div>
+        <div class="timer" id="timeLeft">${session?Math.floor(session.seconds/60)+":"+String(session.seconds%60).padStart(2,"0"):"∞"}</div>
+        <div style="font-size:12px;color:#9a3412;font-weight:900">問題 ${step}</div>
+      </div>
+    </div>
+    <div class="progressLine">
+      <span class="pill ${phase===0?"active":phase>0?"done":""}">1 薄い文字</span>
+      <span class="pill ${phase===1?"active":phase>1?"done":""}">2 3秒見本</span>
+      <span class="pill ${phase===2?"active":phase>2?"done":""}">3 見本なし</span>
+      <span class="pill ${phase===3?"active":""}">4 型チェック</span>
+      <span class="pill">🔥 苦手HP ${r.weak?r.weakHp:0}</span>
+    </div>
+    <div class="writeLayout">
+      <div class="canvasPanel">
+        <div class="drawBox flash">
+          <div class="innerGuide"></div>
+          <div class="${hintClass()}" id="hintChar" style="display:${hintStyle()}">${t.answer}</div>
+          <div class="hintWord">${bottomHintText(t)}</div>
+          <canvas id="drawCanvas" width="900" height="900"></canvas>
+        </div>
+        <div class="actions">
+          <button class="btn light" onclick="clearCanvas()">書き直し</button>
+          <button class="btn primary" onclick="nextPhase()" ${phase===3?"disabled":""}>次の段階へ</button>
+        </div>
+      </div>
+      <div class="sidePanel">
+        <div class="checkCard">
+          <div style="font-weight:1000;color:var(--muted)">今の段階</div>
+          <div style="font-size:30px;font-weight:1000;line-height:1.15">${phaseName()}</div>
+          <div class="advice">${phase===0?"薄い字を見ながら、形を手で覚えます。":phase===1?"見本は3秒だけ濃く表示されます。消えたら思い出して書きます。":phase===2?"答えの漢字は隠し、ひらがなの読みだけを見て書きます。書けたら型チェックへ進みます。":"型チェックを押すと64点以上なら成功、未満なら苦手登録します。"}</div>
+        </div>
+        <div class="checkCard" id="checkBox">
+          <div style="font-weight:1000;color:var(--muted)">型チェック</div>
+          <div class="advice">${phase===3?"書いたら「型チェック」を押してください。":"最後の段階で自動判定します。"}</div>
+        </div>
+        <button class="btn ok" onclick="runCheck()" ${phase===3?"":"disabled"}>型チェック</button>
+        <button class="btn bad" onclick="forceWeak()">苦手登録</button>
+      </div>
+    </div>`;
+  setupCanvas();
+  if(phase===1){
+    setTimeout(()=>{const el=document.getElementById("hintChar");if(el)el.style.display="none";toast("見本を消しました。思い出して書こう");},3000);
+  }
+}
+function nextPhase(){
+  if(phase<3){phase++;renderPractice();}
+}
+function setupCanvas(){
+  canvas=document.getElementById("drawCanvas");if(!canvas)return;
+  ctx=canvas.getContext("2d");ctx.lineCap="round";ctx.lineJoin="round";ctx.lineWidth=22;ctx.strokeStyle="#111827";
+  const point=e=>{
+    const rect=canvas.getBoundingClientRect(),touch=e.touches&&e.touches[0];
+    return{x:((touch?touch.clientX:e.clientX)-rect.left)*canvas.width/rect.width,y:((touch?touch.clientY:e.clientY)-rect.top)*canvas.height/rect.height};
+  };
+  const start=e=>{e.preventDefault();drawing=true;const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y)};
+  const move=e=>{if(!drawing)return;e.preventDefault();const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke()};
+  const end=()=>drawing=false;
+  canvas.onmousedown=start;canvas.onmousemove=move;canvas.onmouseup=end;canvas.onmouseleave=end;
+  canvas.ontouchstart=start;canvas.ontouchmove=move;canvas.ontouchend=end;canvas.ontouchcancel=end;
+}
+window.clearCanvas=()=>{
+  if(!ctx||!canvas)return;ctx.clearRect(0,0,canvas.width,canvas.height);checkResult=null;
+  const b=document.getElementById("checkBox");if(b)b.innerHTML='<div style="font-weight:1000;color:var(--muted)">型チェック</div><div class="advice">書いたら「型チェック」を押してください。</div>';
+}
+function makeTemplateCanvas(char){
+  const c=document.createElement("canvas");c.width=900;c.height=900;
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,900,900);x.fillStyle="#000";x.textAlign="center";x.textBaseline="middle";
+  x.font='760px "Yu Gothic","Noto Sans JP","Hiragino Sans","Meiryo",sans-serif';x.fillText(char,450,455);return c;
+}
+function getInkStats(c){
+  const x=c.getContext("2d"),d=x.getImageData(0,0,c.width,c.height).data;
+  let count=0,minX=c.width,minY=c.height,maxX=0,maxY=0,quads=[0,0,0,0];
+  for(let y=0;y<c.height;y+=3){for(let x0=0;x0<c.width;x0+=3){
+    const i=(y*c.width+x0)*4,a=d[i+3],r=d[i],g=d[i+1],b=d[i+2];
+    const ink=a>20&&(r<220||g<220||b<220);
+    if(ink){count++;minX=Math.min(minX,x0);minY=Math.min(minY,y);maxX=Math.max(maxX,x0);maxY=Math.max(maxY,y);const q=(y<c.height/2?0:2)+(x0<c.width/2?0:1);quads[q]++;}
+  }}
+  return{count,minX,minY,maxX,maxY,quads,width:maxX-minX,height:maxY-minY};
+}
+function overlapScore(draw,tmpl){
+  const dx=draw.getContext("2d").getImageData(0,0,draw.width,draw.height).data;
+  const tx=tmpl.getContext("2d").getImageData(0,0,tmpl.width,tmpl.height).data;
+  let dCount=0,tCount=0,hit=0,near=0;const w=draw.width,h=draw.height;
+  const isD=(x,y)=>{const i=(y*w+x)*4;return dx[i+3]>20&&(dx[i]<220||dx[i+1]<220||dx[i+2]<220)};
+  const isT=(x,y)=>{const i=(y*w+x)*4;return tx[i+3]>20&&tx[i]<80};
+  for(let y=0;y<h;y+=8){for(let x=0;x<w;x+=8){
+    const d=isD(x,y),t=isT(x,y);if(d)dCount++;if(t)tCount++;if(d&&t)hit++;
+    if(d&&!t){let ok=false;for(let yy=-16;yy<=16&&!ok;yy+=8)for(let xx=-16;xx<=16;xx+=8){const nx=x+xx,ny=y+yy;if(nx>=0&&ny>=0&&nx<w&&ny<h&&isT(nx,ny))ok=true}if(ok)near++;}
+  }}
+  const cover=tCount?Math.min(1,(hit+near*.65)/tCount):0;
+  const precision=dCount?Math.min(1,(hit+near*.8)/dCount):0;
+  return Math.round((cover*.55+precision*.45)*100);
+}
+window.runCheck=()=>{
+  if(phase!==3){toast("まず見本なし練習まで進んでください");return;}
+  const stats=getInkStats(canvas),tmpl=makeTemplateCanvas(current.answer),tStats=getInkStats(tmpl);
+  let shape=overlapScore(canvas,tmpl),amountRatio=tStats.count?stats.count/tStats.count:0;
+  let amountScore=amountRatio<.20?15:amountRatio<.35?45:amountRatio<1.75?90:62;
+  let sizeScore=(stats.width>250&&stats.height>250&&stats.width<880&&stats.height<880)?90:55;
+  let activeT=tStats.quads.map(v=>v>tStats.count*.08),activeD=stats.quads.map(v=>v>Math.max(4,stats.count*.06));
+  let match=0,total=0;for(let i=0;i<4;i++){if(activeT[i]){total++;if(activeD[i])match++;}}
+  let quadScore=total?Math.round(match/total*100):50;
+  let score=Math.round(shape*.50+amountScore*.22+sizeScore*.15+quadScore*.13);
+  if(stats.count<45)score=Math.min(score,30);
+  if(amountRatio>2.4)score=Math.min(score,55);
+  let ok=score>=PASS_SCORE;
+  let grade=score>=82?"S":score>=64?"A":score>=50?"B":"C";
+  let msg=ok?"できた判定OK！次の問題へ進みます。":"64点未満なので苦手登録しました。";
+  let advice=[];
+  if(stats.count<45)advice.push("線が少ないかもしれません。");
+  if(stats.width<250||stats.height<250)advice.push("もっと大きく書くと判定しやすいです。");
+  if(shape<50)advice.push("正解の形との重なりが少なめです。");
+  if(quadScore<60)advice.push("左右・上下のバランスを見直してみよう。");
+  if(!advice.length)advice.push("この調子です。");
+  checkResult={score,grade,ok};
+  document.getElementById("checkBox").innerHTML=`
+    <div style="font-weight:1000;color:var(--muted)">型チェック結果</div>
+    <div style="display:flex;align-items:center;margin-top:8px"><span class="grade">${grade}</span><span class="checkScore">${score}</span><span style="font-weight:1000;margin-left:4px">点</span></div>
+    <div class="msg">${msg}</div>
+    <div class="advice">${advice.join("<br>")}</div>`;
+  setTimeout(()=>applyCheckResult(ok,score),650);
+}
+function applyCheckResult(ok,score){
+  const r=rec(current.answer);
+  r.practice++;state.totalWrite=(state.totalWrite||0)+1;r.last=todayStr();
+  if(ok){
+    r.success++;r.streak++;r.stage=Math.min(6,(r.stage||0)+1);
+    state.combo=(state.combo||0)+1;state.bestCombo=Math.max(state.bestCombo||0,state.combo||0);
+    if(r.weak){r.weakHp=Math.max(0,(r.weakHp||3)-1);if(r.weakHp<=0||r.streak>=3){r.weak=false;r.weakHp=0;toast("苦手解除！");}}
+    if(r.streak>=3||r.stage>=6)r.mastered=true;
+    r.next=r.streak>=3?addDays(7):r.streak>=2?addDays(3):addDays(1);
+    if(session)session.ok++;
+    xp(score>=82?18:12);
+  }else{
+    r.fail++;r.streak=0;r.weak=true;r.weakHp=3;r.stage=Math.max(1,(r.stage||1)-1);r.next=todayStr();
+    state.combo=0;if(session)session.ng++;xp(3);
+  }
+  save();updateHeader();
+  setTimeout(nextTask,500);
+}
+window.forceWeak=()=>{applyCheckResult(false,0)}
+function nextTask(){
+  phase=0;
+  if(!session){current=chooseWeightedTask("daily");renderPractice(false);return;}
+  session.index++;
+  if(session.index>=session.tasks.length)endSession();
+  else{current=session.tasks[session.index];renderPractice();}
+}
+function endSession(){
+  stopTimer();if(session)session.done=true;
+  const ok=session?.ok||0,ng=session?.ng||0;
+  state.history.push({date:todayStr(),ok,ng,xp:state.xp,total:ok+ng});state.history=state.history.slice(-30);save();updateHeader();
+  document.getElementById("workArea").innerHTML=`
+    <div class="sessionEnd">
+      <div class="bigResult">今日の修行完了！</div>
+      <p>型チェック64点以上を成功として記録しました。苦手登録された漢字は、次回から多めに出題されます。</p>
+      <div class="resultGrid">
+        <div class="resultItem"><b>${ok}</b>できた</div>
+        <div class="resultItem"><b>${ng}</b>苦手登録</div>
+        <div class="resultItem"><b>${countWeak()}</b>苦手</div>
+        <div class="resultItem"><b>${countMastered()}</b>習得</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">
+        <button class="btn primary" onclick="setMode('daily')">もう1セット</button>
+        <button class="btn light" onclick="setMode('home')">ホームへ</button>
+      </div>
+    </div>`;
+}
+document.getElementById("startBtn").onclick=()=>setMode("daily");
+document.getElementById("weakBtn").onclick=()=>setMode("weak");
+document.getElementById("freeBtn").onclick=()=>setMode("free");
+document.getElementById("search").oninput=()=>fillSelect();
+document.getElementById("kanjiSelect").onchange=e=>{state.selected=e.target.value;save();current=tasksForKanji(e.target.value)[0];session=null;phase=0;renderPractice(false)};
+document.getElementById("resetBtn").onclick=()=>{if(confirm("進捗・苦手・EXPをすべてリセットしますか？")){state=defaultState();save();renderHome()}};
+window.setMode=setMode;
+renderHome();
+</script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>クエスト・ポータル | わくわく学習ゾーン</title>
+    <style>
+        :root {
+            --bg-dark: #0f0c29;
+            --bg-mid: #302b63;
+            --bg-light: #24243e;
+            --text-main: #ffffff;
+            --text-muted: #a0aec0;
+            --accent-purple: #7c3aed;
+            --accent-indigo: #4f46e5;
+            --accent-pink: #ec4899;
+            --accent-amber: #f59e0b;
+            --card-bg: rgba(255, 255, 255, 0.06);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --glow-cyan: #06b6d4;
+            --glow-pink: #f43f5e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+            background: linear-gradient(160deg, var(--bg-dark), var(--bg-mid) 60%, var(--bg-light));
+            color: var(--text-main);
+            min-height: 100vh;
+            display: block;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .title-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink));
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.5);
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff 30%, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* Grid Layout for Apps */
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+
+        /* App Card Style */
+        .app-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 30px 24px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-main);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: block;
+        }
+
+        .app-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 100%);
+            z-index: 1;
+        }
+
+        .app-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Specific Glow Effects for Active Apps */
+        .card-kanji-quest:hover {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.3);
+            border-color: var(--glow-cyan);
+        }
+
+        .card-kanji-dojo:hover {
+            box-shadow: 0 0 25px rgba(244, 63, 94, 0.3);
+            border-color: var(--glow-pink);
+        }
+
+        .app-icon {
+            font-size: 54px;
+            margin-bottom: 15px;
+            display: block;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+        }
+
+        .app-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .app-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Coming Soon Card Style */
+        .app-card.coming-soon {
+            border: 2px dashed rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.15);
+            cursor: default;
+        }
+
+        .app-card.coming-soon:hover {
+            transform: none;
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: none;
+        }
+
+        .app-card.coming-soon .app-icon {
+            opacity: 0.4;
+            filter: grayscale(1);
+        }
+
+        .app-card.coming-soon .app-title {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .app-card.coming-soon .app-desc {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .tag-soon {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 12px;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 20px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body {
+                padding: 25px 15px;
+            }
+            h1 {
+                font-size: 28px;
+            }
+            .app-grid {
+                gap: 15px;
+            }
+            .app-card {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="title-badge">MY APP STATION</div>
+            <h1>わくわくゲーム・ポータル</h1>
+            <p class="subtitle">好きなゲームをえらんで冒険をはじめよう！</p>
+        </header>
+
+        <main>
+            <div class="app-grid">
+                
+                <!-- アプリ1：想さんクエスト～漢字チャレンジ -->
+                <a href="漢字トレーニング.html" class="app-card card-kanji-quest">
+                    <span class="app-icon">⚔️</span>
+                    <div class="app-title">想さんクエスト</div>
+                    <p class="app-desc">漢字にチャレンジしてモンスターをたおそう！楽しく学べる漢字大冒険。</p>
+                </a>
+
+                <!-- アプリ2：10分漢字書き取り道場 改訂版 -->
+                <a href="単語練習.html" class="app-card card-kanji-dojo">
+                    <span class="app-icon">🥋</span>
+                    <div class="app-title">漢字書き取り道場</div>
+                    <p class="app-desc">毎日の修行で漢字をマスター！10分間でキミの限界に挑戦だ。</p>
+                </a>
+
+                <!-- 将来追加用スロット 1 -->
+                <div class="app-card coming-soon">
+                    <span class="app-icon">🚀</span>
+                    <div class="app-title">NEXT APP</div>
+                    <p class="app-desc">新しいアプリを開発中！どんなゲームが登場するかお楽しみに。</p>
+                    <span class="tag-soon">COMING SOON</span>
+                </div>
+
+                <!-- 将来追加用スロット 2 -->
+                <div class="app-card coming-soon">
+                    <span class="app-icon">🎮</span>
+                    <div class="app-title">NEXT APP</div>
+                    <p class="app-desc">新しいアプリを開発中！どんなゲームが登場するかお楽しみに。</p>
+                    <span class="tag-soon">COMING SOON</span>
+                </div>
+
+            </div>
+        </main>
+
+        <footer>
+            &copy; 2026 わくわく学習ゾーン
+        </footer>
+    </div>
+
+</body>
+</html>
