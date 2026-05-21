@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>想さんクエスト～漢字チャレンジ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;background:#12111e;color:#eee;min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+.screen{display:none;width:100%;max-width:480px;min-height:100vh;flex-direction:column;align-items:center;padding:20px 16px}
+.screen.active{display:flex}
+#startScreen{justify-content:center;gap:20px;background:linear-gradient(160deg,#0f0c29,#302b63 60%,#24243e)}
+.title-wrap{text-align:center;animation:float 3s ease-in-out infinite}
+.title-icon{font-size:64px;display:block;margin-bottom:6px}
+.title-main{font-size:38px;font-weight:900;background:linear-gradient(135deg,#f7971e,#ffd200);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.title-sub{font-size:13px;color:#9090b8;margin-top:4px}
+.stats-card{background:rgba(255,255,255,.08);border-radius:20px;padding:18px 24px;width:100%}
+.stats-row{display:flex;justify-content:space-around}
+.stat-val{font-size:30px;font-weight:800;color:#ffd200;text-align:center}
+.stat-lbl{font-size:11px;color:#8080a8;text-align:center;margin-top:2px}
+.btn{border:none;border-radius:50px;cursor:pointer;font-family:inherit;font-weight:700;transition:transform .1s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:linear-gradient(135deg,#6c63ff,#9b59b6);color:#fff;font-size:20px;padding:16px 48px;box-shadow:0 8px 32px rgba(108,99,255,.4);width:100%}
+.btn-secondary{background:rgba(255,255,255,.08);color:#bbb;font-size:15px;padding:12px 28px;border:1px solid rgba(255,255,255,.15);width:100%}
+.btn-success{background:linear-gradient(135deg,#43e97b,#38f9d7);color:#062a18;font-size:18px;padding:15px 36px;box-shadow:0 8px 24px rgba(67,233,123,.35);width:100%}
+#gameScreen{background:#12111e;padding:0;gap:0}
+.game-header{width:100%;background:rgba(0,0,0,.35);padding:12px 16px 10px;position:sticky;top:0;z-index:10}
+.timer-track{height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin-bottom:10px}
+.timer-fill{height:100%;background:linear-gradient(90deg,#43e97b,#38f9d7);border-radius:3px;transition:width 1s linear,background 1.5s}
+.timer-fill.warn{background:linear-gradient(90deg,#f7971e,#ffd200)}
+.timer-fill.danger{background:linear-gradient(90deg,#f7455d,#fd7640)}
+.hdr-row{display:flex;justify-content:space-between;align-items:center}
+.hdr-timer{font-size:18px;font-weight:700}
+.hdr-timer.danger{color:#f7455d;animation:blink .5s ease-in-out infinite alternate}
+.hdr-score{font-size:17px;font-weight:700;color:#ffd200}
+.hdr-streak{font-size:15px;color:#ff9a3c}
+.pdots{display:flex;gap:5px;justify-content:center;margin-top:9px}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18);transition:all .3s}
+.dot.ok{background:#43e97b}
+.dot.ng{background:#f7455d}
+.dot.cur{background:#ffd200;transform:scale(1.35)}
+.game-body{flex:1;width:100%;padding:8px 8px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.phase-pill{font-size:11px;font-weight:700;padding:3px 12px;border-radius:20px;letter-spacing:.8px}
+.pill-trace{background:rgba(108,99,255,.25);border:1px solid rgba(108,99,255,.55);color:#b0a6ff}
+.pill-write{background:rgba(67,233,123,.18);border:1px solid rgba(67,233,123,.45);color:#7affc2}
+.pill-check{background:rgba(255,210,0,.18);border:1px solid rgba(255,210,0,.4);color:#ffd200}
+.word-card{background:linear-gradient(135deg,#16213e,#0f3460);border-radius:16px;padding:12px 16px;width:100%;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.wc-grade{font-size:11px;margin-bottom:6px}
+.badge5{background:rgba(108,99,255,.2);color:#b0a6ff;border-radius:8px;padding:2px 10px}
+.badge6{background:rgba(247,69,93,.2);color:#ff9aaa;border-radius:8px;padding:2px 10px}
+.wc-reading{font-size:17px;color:#a89cff;font-weight:500;margin-bottom:4px}
+.wc-kanji{font-size:56px;font-weight:900;color:#fff;line-height:1.1;text-shadow:0 4px 20px rgba(108,99,255,.5);letter-spacing:6px}
+.wc-meaning{font-size:13px;color:#6060a0;margin-top:8px;line-height:1.5}
+.word-card-write{background:linear-gradient(135deg,#162216,#0a2a14);border-radius:16px;padding:10px 16px;width:100%;text-align:center}
+.wcw-reading{font-size:22px;color:#7affc2;font-weight:700;margin-bottom:4px}
+.wcw-meaning{font-size:14px;color:#3a6040;margin-top:6px}
+.canvas-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.canvas-lbl{font-size:12px;color:#5050a0}
+.canvas-box{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.35);width:100%}
+#drawCanvas{display:block;touch-action:none;cursor:crosshair}
+.canvas-btns{display:flex;gap:10px}
+.btn-icon{background:rgba(255,255,255,.08);border:none;border-radius:50%;width:42px;height:42px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.btn-icon:active{transform:scale(.9)}
+.check-area{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.compare-row{display:flex;gap:12px;width:100%;justify-content:center}
+.cmp-box{flex:1;max-width:190px;border-radius:14px;overflow:hidden}
+.cmp-lbl{font-size:11px;text-align:center;padding:6px;background:rgba(0,0,0,.5);color:#888}
+.cmp-kanji{background:#fff;color:#12111e;font-size:84px;font-weight:900;text-align:center;padding:14px;line-height:1;letter-spacing:6px}
+.cmp-img{width:100%;aspect-ratio:1;background:#fff;display:block}
+
+/* ── 自動チェック ヒント ── */
+.hint-bubble{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;width:100%;transition:background .3s,border .3s}
+.hint-neutral{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.hint-ok   {background:rgba(67,233,123,.13);border:1px solid rgba(67,233,123,.4)}
+.hint-maybe{background:rgba(255,210,0,.1);border:1px solid rgba(255,210,0,.35)}
+.hint-ng   {background:rgba(247,69,93,.1);border:1px solid rgba(247,69,93,.3)}
+.hint-icon{font-size:28px;flex-shrink:0;line-height:1}
+.hint-label{font-size:10px;color:#5050a0;font-weight:700;letter-spacing:.5px;margin-bottom:2px;text-transform:uppercase}
+.hint-text{font-size:13px;color:#ccc;line-height:1.4}
+.hint-note{font-size:10px;color:#3a3a70;margin-top:2px}
+
+.judge-note{font-size:13px;color:#5050a0;text-align:center}
+.judge-btns{display:flex;gap:14px;width:100%}
+.btn-judge{flex:1;font-size:26px;padding:16px;border-radius:16px;border:none;cursor:pointer;font-family:inherit;font-weight:700;transition:transform .1s,opacity .3s}
+.btn-judge:active{transform:scale(.95)}
+.btn-judge:disabled{opacity:.35;cursor:default;transform:none}
+.btn-judge span{display:block;font-size:12px;margin-top:4px}
+.bj-ok{background:linear-gradient(135deg,#43e97b,#38f9d7);box-shadow:0 6px 20px rgba(67,233,123,.35)}
+.bj-ng{background:linear-gradient(135deg,#f7455d,#fd7640);color:#fff;box-shadow:0 6px 20px rgba(247,69,93,.3)}
+.streak-banner{background:linear-gradient(135deg,rgba(255,154,60,.2),rgba(255,210,0,.2));border:1px solid rgba(255,154,60,.4);border-radius:10px;padding:6px 16px;text-align:center;font-size:13px;font-weight:700;color:#ff9a3c;width:100%}
+.game-next-btn{width:100%;font-size:17px;padding:12px}
+
+#resultScreen{background:linear-gradient(160deg,#0f0c29,#302b63 60%,#24243e);gap:18px;padding-top:36px}
+.res-title{text-align:center;font-size:26px;font-weight:900}
+.res-score{text-align:center;font-size:76px;font-weight:900;color:#ffd200;text-shadow:0 4px 20px rgba(255,210,0,.4);animation:scaleIn .5s ease-out}
+.res-grade{text-align:center;font-size:18px;color:#a89cff;margin-top:-8px}
+.sec-title{font-size:12px;color:#4040a0;font-weight:700;letter-spacing:1px;width:100%}
+.res-list{width:100%;display:flex;flex-direction:column;gap:8px}
+.res-item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border-radius:12px;padding:11px 14px}
+.res-icon{font-size:18px}
+.res-info{flex:1}
+.res-kanji{font-size:17px;font-weight:700}
+.res-reading{font-size:11px;color:#5050a0;margin-top:2px}
+.res-stars{font-size:14px}
+#weakScreen{background:#12111e;gap:14px}
+.weak-ttl{font-size:20px;font-weight:700;text-align:center;width:100%;padding:8px 0}
+.weak-list{width:100%;display:flex;flex-direction:column;gap:8px}
+.weak-item{background:rgba(247,69,93,.08);border:1px solid rgba(247,69,93,.25);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.weak-item.mastered{background:rgba(67,233,123,.08);border-color:rgba(67,233,123,.25)}
+.wi-kanji{font-size:22px;font-weight:700;width:52px;text-align:center}
+.wi-info{flex:1}
+.wi-reading{font-size:13px;color:#a89cff}
+.wi-meaning{font-size:11px;color:#4040a0;margin-top:2px}
+.wi-right{text-align:right}
+.wi-stars{font-size:14px}
+.wi-count{font-size:11px;color:#3030a0;margin-top:3px}
+.empty{text-align:center;color:#3a3a70;font-size:15px;padding:40px 20px;line-height:1.8}
+.reset-btn{background:rgba(255,0,0,.06);border:1px solid rgba(255,0,0,.15);color:#804040;font-size:12px;padding:8px 20px;border-radius:20px;cursor:pointer;font-family:inherit}
+#fbOverlay{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:200}
+.fb-emoji{font-size:110px;opacity:0}
+.fb-anim{animation:fbPop .8s ease-out forwards}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes blink{from{opacity:1}to{opacity:.45}}
+@keyframes scaleIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes fbPop{0%{transform:scale(.4);opacity:1}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .4s ease-out}
+.confetti-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:190}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="startScreen" class="screen active">
+  <div class="title-wrap">
+    <span class="title-icon">✏️</span>
+    <div class="title-main">想さんクエスト～漢字チャレンジ</div>
+    <div class="title-sub">小学５・６年生レベル</div>
+  </div>
+  <div class="stats-card">
+    <div class="stats-row">
+      <div><div class="stat-val" id="sTotal">0</div><div class="stat-lbl">とりくんだ言葉</div></div>
+      <div><div class="stat-val" id="sMastered">0</div><div class="stat-lbl">おぼえた言葉</div></div>
+      <div><div class="stat-val" id="sWeak">0</div><div class="stat-lbl">苦手な言葉</div></div>
+    </div>
+  </div>
+  <button class="btn btn-primary" id="btnStart">🚀 スタート！</button>
+  <button class="btn btn-secondary" id="btnWeak">📋 苦手リストを見る</button>
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="screen">
+  <div class="game-header">
+    <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    <div class="hdr-row">
+      <div class="hdr-timer" id="timerTxt">10:00</div>
+      <div class="hdr-score">⭐ <span id="scoreTxt">0</span></div>
+      <div class="hdr-streak">🔥 <span id="streakTxt">0</span></div>
+    </div>
+    <div class="pdots" id="pdots"></div>
+  </div>
+  <div class="game-body" id="gameBody">
+    <div class="phase-pill pill-trace" id="gPhasePill">📝 なぞり練習</div>
+    <div class="streak-banner" id="gStreakBanner" style="display:none"></div>
+
+    <!-- なぞり用カード -->
+    <div class="word-card" id="gWordTrace">
+      <div class="wc-grade"><span id="gGradeBadge" class="badge5">5年生</span></div>
+      <div class="wc-reading" id="gReading"></div>
+      <div class="wc-kanji" id="gKanji"></div>
+      <div class="wc-meaning" id="gMeaning"></div>
+    </div>
+
+    <!-- 書き取り用カード -->
+    <div class="word-card-write" id="gWordWrite" style="display:none">
+      <div class="wcw-reading" id="gWriteReading"></div>
+      <div class="wcw-meaning" id="gWriteMeaning"></div>
+    </div>
+
+    <!-- キャンバス -->
+    <div class="canvas-wrap" id="gCanvasWrap">
+      <div class="canvas-lbl" id="gCanvasLbl">漢字をなぞってみよう（何度でもOK）</div>
+      <div class="canvas-box"><canvas id="drawCanvas"></canvas></div>
+      <div class="canvas-btns">
+        <button class="btn-icon" id="gClearBtn" title="消す">🗑️</button>
+      </div>
+    </div>
+
+    <!-- 答え合わせ -->
+    <div class="check-area" id="gCheckArea" style="display:none">
+      <div class="compare-row">
+        <div class="cmp-box">
+          <div class="cmp-lbl">正解</div>
+          <div class="cmp-kanji" id="gCheckKanji"></div>
+        </div>
+        <div class="cmp-box">
+          <div class="cmp-lbl">あなたの答え</div>
+          <img class="cmp-img" id="gCheckSnap" alt="あなたの書き">
+        </div>
+      </div>
+
+      <!-- 自動チェック ヒント -->
+      <div class="hint-bubble hint-neutral" id="gHintBubble">
+        <div class="hint-icon" id="gHintIcon">🔍</div>
+        <div>
+          <div class="hint-label">自動チェック（参考）</div>
+          <div class="hint-text" id="gHintText">採点中...</div>
+          <div class="hint-note">正しくても低く出ることがあります。最終判断はあなた自身で！</div>
+        </div>
+      </div>
+
+      <div class="judge-note">書けましたか？正直に答えよう！</div>
+      <div class="judge-btns">
+        <button class="btn-judge bj-ok" id="judgeOk">○<span>書けた！</span></button>
+        <button class="btn-judge bj-ng" id="judgeNg">×<span>むずかしかった</span></button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary game-next-btn" id="gNextBtn">なぞれた！→ テストへ</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="resultScreen" class="screen">
+  <div class="res-title" id="resTitleTxt">🎉 結果発表！</div>
+  <div class="res-score" id="resScoreTxt">0</div>
+  <div class="res-grade" id="resGradeTxt"></div>
+  <div class="sec-title">今回の結果</div>
+  <div class="res-list" id="resList"></div>
+  <button class="btn btn-primary" id="btnRestart" style="margin-top:4px">🔄 もう一度！</button>
+  <button class="btn btn-secondary" id="btnHome">🏠 トップへ</button>
+</div>
+
+<!-- WEAK LIST -->
+<div id="weakScreen" class="screen">
+  <div class="weak-ttl">📋 苦手・習得リスト</div>
+  <div class="weak-list" id="weakList"></div>
+  <button class="btn btn-secondary" id="btnWeakBack">← もどる</button>
+  <button class="reset-btn" id="btnReset">データをリセット</button>
+</div>
+
+<div id="fbOverlay"><div class="fb-emoji" id="fbEmoji"></div></div>
+
+<script>
+// ── DATA ──────────────────────────────────
+const DATA = [
+  {id:'g5_01',w:'永久',r:'えいきゅう',m:'いつまでも続くこと',g:5},
+  {id:'g5_02',w:'演説',r:'えんぜつ',m:'大勢の前で意見を話すこと',g:5},
+  {id:'g5_03',w:'往復',r:'おうふく',m:'行ったり来たりすること',g:5},
+  {id:'g5_04',w:'価値',r:'かち',m:'ものの値打ち',g:5},
+  {id:'g5_05',w:'確認',r:'かくにん',m:'はっきりと確かめること',g:5},
+  {id:'g5_06',w:'過程',r:'かてい',m:'ものごとが進む途中の段階',g:5},
+  {id:'g5_07',w:'快適',r:'かいてき',m:'気持ちよく過ごせること',g:5},
+  {id:'g5_08',w:'義務',r:'ぎむ',m:'必ずしなければならないこと',g:5},
+  {id:'g5_09',w:'規則',r:'きそく',m:'守るべきルール・決まり',g:5},
+  {id:'g5_10',w:'技術',r:'ぎじゅつ',m:'ものをつくったりする腕前',g:5},
+  {id:'g5_11',w:'経験',r:'けいけん',m:'実際に体験して学ぶこと',g:5},
+  {id:'g5_12',w:'減少',r:'げんしょう',m:'数や量が少なくなること',g:5},
+  {id:'g5_13',w:'現実',r:'げんじつ',m:'実際に起きていること',g:5},
+  {id:'g5_14',w:'効率',r:'こうりつ',m:'少ない力で多くの成果を出すこと',g:5},
+  {id:'g5_15',w:'構造',r:'こうぞう',m:'ものの組み立て・仕組み',g:5},
+  {id:'g5_16',w:'混乱',r:'こんらん',m:'秩序が乱れること',g:5},
+  {id:'g5_17',w:'酸素',r:'さんそ',m:'空気中にある気体のひとつ',g:5},
+  {id:'g5_18',w:'指示',r:'しじ',m:'何をすべきか示すこと',g:5},
+  {id:'g5_19',w:'準備',r:'じゅんび',m:'前もって用意すること',g:5},
+  {id:'g5_20',w:'状況',r:'じょうきょう',m:'その時の様子・ありさま',g:5},
+  {id:'g5_21',w:'証明',r:'しょうめい',m:'確かであることを示すこと',g:5},
+  {id:'g5_22',w:'政治',r:'せいじ',m:'国や社会を治めること',g:5},
+  {id:'g5_23',w:'絶対',r:'ぜったい',m:'必ず・例外なく',g:5},
+  {id:'g5_24',w:'組織',r:'そしき',m:'集団の仕組み・団体',g:5},
+  {id:'g5_25',w:'対策',r:'たいさく',m:'問題に対処するための方法',g:5},
+  {id:'g5_26',w:'知識',r:'ちしき',m:'学んで知っていること',g:5},
+  {id:'g5_27',w:'判断',r:'はんだん',m:'物事を考えて決めること',g:5},
+  {id:'g5_28',w:'複雑',r:'ふくざつ',m:'いりくんでいること',g:5},
+  {id:'g5_29',w:'保護',r:'ほご',m:'守ること・安全にすること',g:5},
+  {id:'g5_30',w:'目標',r:'もくひょう',m:'目指すもの・ゴール',g:5},
+  {id:'g5_31',w:'移動',r:'いどう',m:'場所や位置が変わること',g:5},
+  {id:'g5_32',w:'営業',r:'えいぎょう',m:'商売や仕事をすること',g:5},
+  {id:'g5_33',w:'解決',r:'かいけつ',m:'問題を解いて片付けること',g:5},
+  {id:'g5_34',w:'格差',r:'かくさ',m:'水準などの差',g:5},
+  {id:'g5_35',w:'限界',r:'げんかい',m:'これ以上できない境目',g:5},
+  {id:'g5_36',w:'個人',r:'こじん',m:'一人ひとりの人',g:5},
+  {id:'g5_37',w:'故意',r:'こい',m:'わざとすること',g:5},
+  {id:'g5_38',w:'興味',r:'きょうみ',m:'面白いと感じること',g:5},
+  {id:'g5_39',w:'経済',r:'けいざい',m:'お金のやりとりと社会の仕組み',g:5},
+  {id:'g5_40',w:'検査',r:'けんさ',m:'調べて確認すること',g:5},
+  {id:'g5_41',w:'厚意',r:'こうい',m:'親切な気持ち',g:5},
+  {id:'g5_42',w:'混合',r:'こんごう',m:'いくつかのものを混ぜること',g:5},
+  {id:'g5_43',w:'再会',r:'さいかい',m:'久しぶりに会うこと',g:5},
+  {id:'g5_44',w:'災害',r:'さいがい',m:'地震や台風などによる被害',g:5},
+  {id:'g5_45',w:'採用',r:'さいよう',m:'取り入れること',g:5},
+  {id:'g5_46',w:'財産',r:'ざいさん',m:'持っているお金や土地など',g:5},
+  {id:'g5_47',w:'支持',r:'しじ',m:'意見などを正しいと認めること',g:5},
+  {id:'g5_48',w:'志望',r:'しぼう',m:'強く望むこと',g:5},
+  {id:'g5_49',w:'授業',r:'じゅぎょう',m:'学校での勉強の時間',g:5},
+  {id:'g5_50',w:'修正',r:'しゅうせい',m:'直してよくすること',g:5},
+  {id:'g5_51',w:'招待',r:'しょうたい',m:'来るよう誘うこと',g:5},
+  {id:'g5_52',w:'対象',r:'たいしょう',m:'目的とするもの・ターゲット',g:5},
+  {id:'g5_53',w:'条件',r:'じょうけん',m:'必要な事柄',g:5},
+  {id:'g5_54',w:'情報',r:'じょうほう',m:'知らせ・データ',g:5},
+  {id:'g5_55',w:'制度',r:'せいど',m:'社会の仕組み・ルール',g:5},
+  {id:'g5_56',w:'精神',r:'せいしん',m:'こころ・精神力',g:5},
+  {id:'g5_57',w:'税金',r:'ぜいきん',m:'国や地方に納めるお金',g:5},
+  {id:'g5_58',w:'責任',r:'せきにん',m:'果たすべき役目',g:5},
+  {id:'g5_59',w:'成績',r:'せいせき',m:'勉強や仕事の結果',g:5},
+  {id:'g5_60',w:'設備',r:'せつび',m:'施設・装置',g:5},
+  {id:'g5_61',w:'絶景',r:'ぜっけい',m:'比べるものがないほど美しい景色',g:5},
+  {id:'g5_62',w:'総合',r:'そうごう',m:'全部まとめること',g:5},
+  {id:'g5_63',w:'増加',r:'ぞうか',m:'数や量が増えること',g:5},
+  {id:'g5_64',w:'損害',r:'そんがい',m:'損した被害',g:5},
+  {id:'g5_65',w:'態度',r:'たいど',m:'行動や振る舞い方',g:5},
+  {id:'g5_66',w:'貯金',r:'ちょきん',m:'お金をためること',g:5},
+  {id:'g5_67',w:'提案',r:'ていあん',m:'案を出すこと',g:5},
+  {id:'g5_68',w:'適切',r:'てきせつ',m:'ちょうどよいこと',g:5},
+  {id:'g5_69',w:'統一',r:'とういつ',m:'ひとつにまとめること',g:5},
+  {id:'g5_70',w:'独立',r:'どくりつ',m:'一人立ちすること',g:5},
+  {id:'g5_71',w:'任務',r:'にんむ',m:'与えられた仕事',g:5},
+  {id:'g5_72',w:'能力',r:'のうりょく',m:'できる力・才能',g:5},
+  {id:'g5_73',w:'破損',r:'はそん',m:'壊れること',g:5},
+  {id:'g5_74',w:'費用',r:'ひよう',m:'かかるお金',g:5},
+  {id:'g5_75',w:'評価',r:'ひょうか',m:'良し悪しを判断すること',g:5},
+  {id:'g5_76',w:'貧富',r:'ひんぷ',m:'貧しいことと豊かなこと',g:5},
+  {id:'g5_77',w:'複数',r:'ふくすう',m:'二つ以上あること',g:5},
+  {id:'g5_78',w:'編集',r:'へんしゅう',m:'文章などをまとめること',g:5},
+  {id:'g5_79',w:'報告',r:'ほうこく',m:'上の人に知らせること',g:5},
+  {id:'g5_80',w:'豊富',r:'ほうふ',m:'たくさんあること',g:5},
+  {id:'g5_81',w:'防災',r:'ぼうさい',m:'災害を防ぐこと',g:5},
+  {id:'g5_82',w:'貿易',r:'ぼうえき',m:'外国と物を売り買いすること',g:5},
+  {id:'g5_83',w:'夢中',r:'むちゅう',m:'ものごとに熱中すること',g:5},
+  {id:'g5_84',w:'迷路',r:'めいろ',m:'入り組んだ道・出口が難しい道',g:5},
+  {id:'g5_85',w:'輸出',r:'ゆしゅつ',m:'外国に商品を送り出すこと',g:5},
+  {id:'g5_86',w:'余分',r:'よぶん',m:'必要以上にあること',g:5},
+  {id:'g5_87',w:'留学',r:'りゅうがく',m:'外国で学ぶこと',g:5},
+  {id:'g5_88',w:'領土',r:'りょうど',m:'国の土地・国土',g:5},
+  {id:'g5_89',w:'衛星',r:'えいせい',m:'惑星の周りを回る天体',g:5},
+  {id:'g5_90',w:'基準',r:'きじゅん',m:'判断の基になるもの',g:5},
+  {id:'g5_91',w:'均等',r:'きんとう',m:'等しく同じこと',g:5},
+  {id:'g5_92',w:'禁止',r:'きんし',m:'してはいけないこと',g:5},
+  {id:'g5_93',w:'逆転',r:'ぎゃくてん',m:'形勢が反対になること',g:5},
+  {id:'g5_94',w:'許可',r:'きょか',m:'認めて許すこと',g:5},
+  {id:'g5_95',w:'境界',r:'きょうかい',m:'境目・さかい',g:5},
+  {id:'g5_96',w:'講義',r:'こうぎ',m:'教えを説くこと',g:5},
+  {id:'g5_97',w:'賛成',r:'さんせい',m:'同意すること',g:5},
+  {id:'g5_98',w:'職業',r:'しょくぎょう',m:'仕事の種類',g:5},
+  {id:'g5_99',w:'接続',r:'せつぞく',m:'つながること',g:5},
+  {id:'g5_100',w:'製品',r:'せいひん',m:'作られた品物',g:5},
+  {id:'g6_01',w:'異議',r:'いぎ',m:'反対の意見・異なる考え',g:6},
+  {id:'g6_02',w:'意欲',r:'いよく',m:'積極的にやろうとする気持ち',g:6},
+  {id:'g6_03',w:'宇宙',r:'うちゅう',m:'地球の外の広い空間',g:6},
+  {id:'g6_04',w:'延長',r:'えんちょう',m:'期間や長さを伸ばすこと',g:6},
+  {id:'g6_05',w:'環境',r:'かんきょう',m:'周りの状況・自然の状態',g:6},
+  {id:'g6_06',w:'革命',r:'かくめい',m:'社会の仕組みを大きく変えること',g:6},
+  {id:'g6_07',w:'議論',r:'ぎろん',m:'意見を出し合って話し合うこと',g:6},
+  {id:'g6_08',w:'吸収',r:'きゅうしゅう',m:'吸い込んで取り入れること',g:6},
+  {id:'g6_09',w:'供給',r:'きょうきゅう',m:'必要なものを届けること',g:6},
+  {id:'g6_10',w:'権利',r:'けんり',m:'何かをする資格・自由',g:6},
+  {id:'g6_11',w:'困難',r:'こんなん',m:'難しくて苦しいこと',g:6},
+  {id:'g6_12',w:'再生',r:'さいせい',m:'もう一度生まれ変わること',g:6},
+  {id:'g6_13',w:'裁判',r:'さいばん',m:'法律で争いを解決すること',g:6},
+  {id:'g6_14',w:'処理',r:'しょり',m:'物事をうまく片付けること',g:6},
+  {id:'g6_15',w:'推薦',r:'すいせん',m:'よいと考えて人に勧めること',g:6},
+  {id:'g6_16',w:'専門',r:'せんもん',m:'ある分野だけを深く学ぶこと',g:6},
+  {id:'g6_17',w:'存在',r:'そんざい',m:'実際にあること・いること',g:6},
+  {id:'g6_18',w:'尊重',r:'そんちょう',m:'大切にすること・敬うこと',g:6},
+  {id:'g6_19',w:'探求',r:'たんきゅう',m:'深く調べて求めること',g:6},
+  {id:'g6_20',w:'著作',r:'ちょさく',m:'本などを書いて作ること',g:6},
+  {id:'g6_21',w:'伝統',r:'でんとう',m:'昔から受け継がれてきたもの',g:6},
+  {id:'g6_22',w:'認識',r:'にんしき',m:'理解して知ること',g:6},
+  {id:'g6_23',w:'背景',r:'はいけい',m:'後ろにある状況・理由',g:6},
+  {id:'g6_24',w:'比較',r:'ひかく',m:'二つ以上のものを比べること',g:6},
+  {id:'g6_25',w:'批判',r:'ひはん',m:'問題点を指摘すること',g:6},
+  {id:'g6_26',w:'模範',r:'もはん',m:'手本となるような行い',g:6},
+  {id:'g6_27',w:'優秀',r:'ゆうしゅう',m:'とても優れていること',g:6},
+  {id:'g6_28',w:'論理',r:'ろんり',m:'物事を筋道立てて考えること',g:6},
+  {id:'g6_29',w:'縮小',r:'しゅくしょう',m:'小さく縮めること',g:6},
+  {id:'g6_30',w:'拡大',r:'かくだい',m:'大きく広げること',g:6},
+  {id:'g6_31',w:'遺産',r:'いさん',m:'残された財産や文化',g:6},
+  {id:'g6_32',w:'映像',r:'えいぞう',m:'映し出された画像',g:6},
+  {id:'g6_33',w:'沿岸',r:'えんがん',m:'海や川に沿った陸地',g:6},
+  {id:'g6_34',w:'簡単',r:'かんたん',m:'たやすいこと',g:6},
+  {id:'g6_35',w:'危険',r:'きけん',m:'危ないこと',g:6},
+  {id:'g6_36',w:'貴重',r:'きちょう',m:'とても大切なこと',g:6},
+  {id:'g6_37',w:'疑問',r:'ぎもん',m:'疑わしくわからないこと',g:6},
+  {id:'g6_38',w:'郷土',r:'きょうど',m:'生まれた土地・ふるさと',g:6},
+  {id:'g6_39',w:'勤務',r:'きんむ',m:'仕事をすること',g:6},
+  {id:'g6_40',w:'敬意',r:'けいい',m:'尊敬する気持ち',g:6},
+  {id:'g6_41',w:'警告',r:'けいこく',m:'危険を知らせること',g:6},
+  {id:'g6_42',w:'憲法',r:'けんぽう',m:'国の基本的な法律',g:6},
+  {id:'g6_43',w:'誤解',r:'ごかい',m:'誤って理解すること',g:6},
+  {id:'g6_44',w:'皇室',r:'こうしつ',m:'天皇の一家',g:6},
+  {id:'g6_45',w:'収穫',r:'しゅうかく',m:'作物を集めること',g:6},
+  {id:'g6_46',w:'就職',r:'しゅうしょく',m:'仕事に就くこと',g:6},
+  {id:'g6_47',w:'姿勢',r:'しせい',m:'体の構え・物事への態度',g:6},
+  {id:'g6_48',w:'視野',r:'しや',m:'見える範囲・考えの広さ',g:6},
+  {id:'g6_49',w:'磁石',r:'じしゃく',m:'鉄を引きつける石',g:6},
+  {id:'g6_50',w:'処分',r:'しょぶん',m:'取り扱って決めること',g:6},
+  {id:'g6_51',w:'署名',r:'しょめい',m:'名前を書くこと',g:6},
+  {id:'g6_52',w:'障害',r:'しょうがい',m:'妨げになること',g:6},
+  {id:'g6_53',w:'蒸気',r:'じょうき',m:'水が気体になったもの',g:6},
+  {id:'g6_54',w:'推理',r:'すいり',m:'考えをめぐらせること',g:6},
+  {id:'g6_55',w:'誠実',r:'せいじつ',m:'真面目で正直なこと',g:6},
+  {id:'g6_56',w:'宣言',r:'せんげん',m:'はっきり言い表すこと',g:6},
+  {id:'g6_57',w:'創造',r:'そうぞう',m:'新しいものを作り出すこと',g:6},
+  {id:'g6_58',w:'操作',r:'そうさ',m:'機械などを動かすこと',g:6},
+  {id:'g6_59',w:'臓器',r:'ぞうき',m:'体の中の働きをする器官',g:6},
+  {id:'g6_60',w:'尊敬',r:'そんけい',m:'尊いと敬うこと',g:6},
+  {id:'g6_61',w:'担当',r:'たんとう',m:'受け持つこと',g:6},
+  {id:'g6_62',w:'誕生',r:'たんじょう',m:'生まれること',g:6},
+  {id:'g6_63',w:'忠実',r:'ちゅうじつ',m:'誠実で裏切らないこと',g:6},
+  {id:'g6_64',w:'著名',r:'ちょめい',m:'世に名が知られていること',g:6},
+  {id:'g6_65',w:'展示',r:'てんじ',m:'並べて見せること',g:6},
+  {id:'g6_66',w:'討論',r:'とうろん',m:'意見を言い合って議論すること',g:6},
+  {id:'g6_67',w:'派遣',r:'はけん',m:'人を送り出すこと',g:6},
+  {id:'g6_68',w:'肺炎',r:'はいえん',m:'肺の病気',g:6},
+  {id:'g6_69',w:'俳句',r:'はいく',m:'五七五の短い詩',g:6},
+  {id:'g6_70',w:'否定',r:'ひてい',m:'違うと打ち消すこと',g:6},
+  {id:'g6_71',w:'批評',r:'ひひょう',m:'よし悪しを論じること',g:6},
+  {id:'g6_72',w:'秘密',r:'ひみつ',m:'隠していること',g:6},
+  {id:'g6_73',w:'補足',r:'ほそく',m:'不足を補うこと',g:6},
+  {id:'g6_74',w:'訪問',r:'ほうもん',m:'人のところに行くこと',g:6},
+  {id:'g6_75',w:'密度',r:'みつど',m:'びっしりつまっている程度',g:6},
+  {id:'g6_76',w:'模型',r:'もけい',m:'実物を小さくしたもの',g:6},
+  {id:'g6_77',w:'優先',r:'ゆうせん',m:'先に取り扱うこと',g:6},
+  {id:'g6_78',w:'幼少',r:'ようしょう',m:'幼くて年が小さいこと',g:6},
+  {id:'g6_79',w:'翌日',r:'よくじつ',m:'次の日',g:6},
+  {id:'g6_80',w:'朗読',r:'ろうどく',m:'声に出してはっきり読むこと',g:6},
+  {id:'g6_81',w:'論文',r:'ろんぶん',m:'学問の研究を書いた文',g:6},
+  {id:'g6_82',w:'乱用',r:'らんよう',m:'みだりに使うこと',g:6},
+  {id:'g6_83',w:'拡張',r:'かくちょう',m:'広げること',g:6},
+  {id:'g6_84',w:'看護',r:'かんご',m:'病人の世話をすること',g:6},
+  {id:'g6_85',w:'発揮',r:'はっき',m:'持っている力を十分に出すこと',g:6},
+  {id:'g6_86',w:'骨格',r:'こっかく',m:'体の骨組み',g:6},
+  {id:'g6_87',w:'決済',r:'けっさい',m:'お金の支払いを終えること',g:6},
+  {id:'g6_88',w:'策略',r:'さくりゃく',m:'計略・作戦',g:6},
+  {id:'g6_89',w:'段階',r:'だんかい',m:'順序を追った区切り',g:6},
+  {id:'g6_90',w:'暖房',r:'だんぼう',m:'部屋を暖めること',g:6},
+  {id:'g6_91',w:'脳裏',r:'のうり',m:'心の中・記憶の中',g:6},
+  {id:'g6_92',w:'晩年',r:'ばんねん',m:'年老いてからの時期',g:6},
+  {id:'g6_93',w:'並列',r:'へいれつ',m:'並べること',g:6},
+  {id:'g6_94',w:'宝物',r:'たからもの',m:'大切な物',g:6},
+  {id:'g6_95',w:'忘却',r:'ぼうきゃく',m:'忘れること',g:6},
+  {id:'g6_96',w:'欲望',r:'よくぼう',m:'欲しがること',g:6},
+  {id:'g6_97',w:'劇場',r:'げきじょう',m:'演劇を見る場所',g:6},
+  {id:'g6_98',w:'激増',r:'げきぞう',m:'急に大きく増えること',g:6},
+  {id:'g6_99',w:'党派',r:'とうは',m:'同じ考えをもつ人のグループ',g:6},
+  {id:'g6_100',w:'納得',r:'なっとく',m:'理解して受け入れること',g:6},
+  {id:'g5_101',w:'応用',r:'おうよう',m:'学んだことを別の場面で使うこと',g:5},
+  {id:'g5_102',w:'可燃',r:'かねん',m:'燃える性質があること',g:5},
+  {id:'g5_103',w:'仮定',r:'かてい',m:'仮にそうだと考えること',g:5},
+  {id:'g5_104',w:'刊行',r:'かんこう',m:'本などを発行すること',g:5},
+  {id:'g5_105',w:'幹部',r:'かんぶ',m:'組織の中心となる人たち',g:5},
+  {id:'g5_106',w:'慣例',r:'かんれい',m:'昔からのならわし',g:5},
+  {id:'g5_107',w:'眼科',r:'がんか',m:'目の病気を診るところ',g:5},
+  {id:'g5_108',w:'基礎',r:'きそ',m:'物事の土台となるもの',g:5},
+  {id:'g5_109',w:'寄付',r:'きふ',m:'お金や物を差し出して助けること',g:5},
+  {id:'g5_110',w:'旧友',r:'きゅうゆう',m:'昔からの友達',g:5},
+  {id:'g5_111',w:'居住',r:'きょじゅう',m:'そこに住むこと',g:5},
+  {id:'g5_112',w:'均一',r:'きんいつ',m:'どれも同じで差がないこと',g:5},
+  {id:'g5_113',w:'句読点',r:'くとうてん',m:'文を区切る記号',g:5},
+  {id:'g5_114',w:'群衆',r:'ぐんしゅう',m:'たくさん集まった人々',g:5},
+  {id:'g5_115',w:'経過',r:'けいか',m:'時間が過ぎること・進み具合',g:5},
+  {id:'g5_116',w:'潔白',r:'けっぱく',m:'悪いことをしていないこと',g:5},
+  {id:'g5_117',w:'件名',r:'けんめい',m:'用件や題名を表す名前',g:5},
+  {id:'g5_118',w:'険悪',r:'けんあく',m:'雰囲気などが悪く危ないこと',g:5},
+  {id:'g5_119',w:'鉱山',r:'こうざん',m:'鉱物を掘り出す場所',g:5},
+  {id:'g5_120',w:'耕作',r:'こうさく',m:'田畑を耕して作物を作ること',g:5},
+  {id:'g5_121',w:'講師',r:'こうし',m:'人に教える役目の人',g:5},
+  {id:'g5_122',w:'告示',r:'こくじ',m:'広く知らせること',g:5},
+  {id:'g5_123',w:'査定',r:'さてい',m:'調べて価値や程度を決めること',g:5},
+  {id:'g5_124',w:'資格',r:'しかく',m:'あることをするために必要な条件',g:5},
+  {id:'g5_125',w:'資源',r:'しげん',m:'生活や産業に役立つ材料',g:5},
+  {id:'g5_126',w:'飼育',r:'しいく',m:'動物を育てること',g:5},
+  {id:'g5_127',w:'示談',r:'じだん',m:'話し合いで解決すること',g:5},
+  {id:'g5_128',w:'謝罪',r:'しゃざい',m:'あやまること',g:5},
+  {id:'g5_129',w:'述語',r:'じゅつご',m:'文で動作や様子を表す言葉',g:5},
+  {id:'g5_130',w:'承知',r:'しょうち',m:'理解して受け入れること',g:5},
+  {id:'g5_131',w:'常識',r:'じょうしき',m:'多くの人が知っている普通の考え',g:5},
+  {id:'g5_132',w:'情勢',r:'じょうせい',m:'物事の成り行きや様子',g:5},
+  {id:'g5_133',w:'織物',r:'おりもの',m:'糸を織って作った布',g:5},
+  {id:'g5_134',w:'職員',r:'しょくいん',m:'その場所で働く人',g:5},
+  {id:'g5_135',w:'制限',r:'せいげん',m:'範囲を決めておさえること',g:5},
+  {id:'g5_136',w:'性質',r:'せいしつ',m:'そのものが持つ特徴',g:5},
+  {id:'g5_137',w:'政党',r:'せいとう',m:'政治上の考えを同じくする団体',g:5},
+  {id:'g5_138',w:'精密',r:'せいみつ',m:'細かく正確なこと',g:5},
+  {id:'g5_139',w:'責務',r:'せきむ',m:'果たさなければならない役目',g:5},
+  {id:'g5_140',w:'設計',r:'せっけい',m:'作る前に仕組みや形を考えること',g:5},
+  {id:'g5_141',w:'接客',r:'せっきゃく',m:'お客さんに対応すること',g:5},
+  {id:'g5_142',w:'銭湯',r:'せんとう',m:'料金を払って入る公衆浴場',g:5},
+  {id:'g5_143',w:'創刊',r:'そうかん',m:'雑誌などを初めて発行すること',g:5},
+  {id:'g5_144',w:'造船',r:'ぞうせん',m:'船を造ること',g:5},
+  {id:'g5_145',w:'測定',r:'そくてい',m:'長さや量をはかること',g:5},
+  {id:'g5_146',w:'属国',r:'ぞっこく',m:'他国の支配を受ける国',g:5},
+  {id:'g5_147',w:'団結',r:'だんけつ',m:'人々が一つにまとまること',g:5},
+  {id:'g5_148',w:'築城',r:'ちくじょう',m:'城を築くこと',g:5},
+  {id:'g5_149',w:'統計',r:'とうけい',m:'数を集めてまとめたもの',g:5},
+  {id:'g5_150',w:'導入',r:'どうにゅう',m:'新しく取り入れること',g:5},
+  {id:'g6_101',w:'圧縮',r:'あっしゅく',m:'押し縮めて小さくすること',g:6},
+  {id:'g6_102',w:'遺跡',r:'いせき',m:'昔の人々の生活の跡',g:6},
+  {id:'g6_103',w:'一晩',r:'ひとばん',m:'夕方から朝までの間',g:6},
+  {id:'g6_104',w:'宇宙船',r:'うちゅうせん',m:'宇宙を飛ぶ乗り物',g:6},
+  {id:'g6_105',w:'映写',r:'えいしゃ',m:'映像をスクリーンに映すこと',g:6},
+  {id:'g6_106',w:'沿線',r:'えんせん',m:'鉄道などの線路に沿った地域',g:6},
+  {id:'g6_107',w:'恩師',r:'おんし',m:'世話になった先生',g:6},
+  {id:'g6_108',w:'拡散',r:'かくさん',m:'広く散らばること',g:6},
+  {id:'g6_109',w:'革新',r:'かくしん',m:'古いものを改めて新しくすること',g:6},
+  {id:'g6_110',w:'割愛',r:'かつあい',m:'惜しいと思いながら省くこと',g:6},
+  {id:'g6_111',w:'株価',r:'かぶか',m:'株式の値段',g:6},
+  {id:'g6_112',w:'巻頭',r:'かんとう',m:'本や文章の初めの部分',g:6},
+  {id:'g6_113',w:'干潮',r:'かんちょう',m:'海水面が低くなること',g:6},
+  {id:'g6_114',w:'看板',r:'かんばん',m:'店名や案内を示す板',g:6},
+  {id:'g6_115',w:'危機',r:'きき',m:'危険な状態',g:6},
+  {id:'g6_116',w:'机上',r:'きじょう',m:'机の上・実際から離れた考え',g:6},
+  {id:'g6_117',w:'貴族',r:'きぞく',m:'身分の高い家柄の人々',g:6},
+  {id:'g6_118',w:'胸囲',r:'きょうい',m:'胸の周りの長さ',g:6},
+  {id:'g6_119',w:'郷愁',r:'きょうしゅう',m:'故郷をなつかしむ気持ち',g:6},
+  {id:'g6_120',w:'筋肉',r:'きんにく',m:'体を動かすための組織',g:6},
+  {id:'g6_121',w:'敬語',r:'けいご',m:'相手を敬って使う言葉',g:6},
+  {id:'g6_122',w:'警察',r:'けいさつ',m:'社会の安全を守る仕事や組織',g:6},
+  {id:'g6_123',w:'劇団',r:'げきだん',m:'演劇をする人たちの団体',g:6},
+  {id:'g6_124',w:'激戦',r:'げきせん',m:'激しい戦い',g:6},
+  {id:'g6_125',w:'絹糸',r:'きぬいと',m:'まゆから取れる細い糸',g:6},
+  {id:'g6_126',w:'権威',r:'けんい',m:'人を従わせる力や信頼',g:6},
+  {id:'g6_127',w:'厳格',r:'げんかく',m:'きびしく正しいこと',g:6},
+  {id:'g6_128',w:'源流',r:'げんりゅう',m:'川の始まり・物事のもと',g:6},
+  {id:'g6_129',w:'呼吸',r:'こきゅう',m:'息を吸ったり吐いたりすること',g:6},
+  {id:'g6_130',w:'孝行',r:'こうこう',m:'親を大切にすること',g:6},
+  {id:'g6_131',w:'皇帝',r:'こうてい',m:'帝国を治める君主',g:6},
+  {id:'g6_132',w:'紅葉',r:'こうよう',m:'秋に葉が赤や黄に色づくこと',g:6},
+  {id:'g6_133',w:'鋼鉄',r:'こうてつ',m:'強く加工しやすい鉄',g:6},
+  {id:'g6_134',w:'穀物',r:'こくもつ',m:'米や麦などの作物',g:6},
+  {id:'g6_135',w:'裁量',r:'さいりょう',m:'自分の判断で決めること',g:6},
+  {id:'g6_136',w:'砂糖',r:'さとう',m:'甘みをつける調味料',g:6},
+  {id:'g6_137',w:'座席',r:'ざせき',m:'座る場所',g:6},
+  {id:'g6_138',w:'私情',r:'しじょう',m:'個人的な感情',g:6},
+  {id:'g6_139',w:'至急',r:'しきゅう',m:'大急ぎであること',g:6},
+  {id:'g6_140',w:'視聴',r:'しちょう',m:'見たり聞いたりすること',g:6},
+  {id:'g6_141',w:'磁力',r:'じりょく',m:'磁石が引きつける力',g:6},
+  {id:'g6_142',w:'射程',r:'しゃてい',m:'弾などが届く距離や範囲',g:6},
+  {id:'g6_143',w:'樹木',r:'じゅもく',m:'木のこと',g:6},
+  {id:'g6_144',w:'宗教',r:'しゅうきょう',m:'神仏などを信じる教え',g:6},
+  {id:'g6_145',w:'縦断',r:'じゅうだん',m:'縦に通り抜けること',g:6},
+  {id:'g6_146',w:'熟考',r:'じゅっこう',m:'よく考えること',g:6},
+  {id:'g6_147',w:'純粋',r:'じゅんすい',m:'混じりけがないこと',g:6},
+  {id:'g6_148',w:'処置',r:'しょち',m:'その場に応じて手当てすること',g:6},
+  {id:'g6_149',w:'親潮',r:'おやしお',m:'日本の近くを流れる冷たい海流',g:6},
+  {id:'g6_150',w:'仁義',r:'じんぎ',m:'人として守るべき道',g:6},
+];
+
+const SKEY = 'kanjiChallenge_v2';
+const SESSION_N = 10;
+const SESSION_SEC = 600;
+
+// ── PROGRESS ──────────────────────────────
+function loadProg(){ try{ return JSON.parse(localStorage.getItem(SKEY))||{} }catch{ return {} } }
+function saveProg(p){ try{ localStorage.setItem(SKEY,JSON.stringify(p)) }catch(e){} }
+function wp(p,id){ return p[id]||{c:0,x:0,streak:0,last:0} }
+function isMastered(e){ return e.c>=3 && e.c>e.x*2 && e.streak>=2 }
+function masteryLevel(e){
+  const t=e.c+e.x; if(!t)return 0;
+  if(isMastered(e))return 3;
+  const r=e.c/t;
+  if(r>=.7&&e.c>=2)return 2;
+  if(r>=.5||e.c>=1)return 1;
+  return 0;
+}
+function stars(lv){ return '★'.repeat(lv)+'☆'.repeat(3-lv) }
+
+// ── WORD SELECTION ────────────────────────
+function selectWords(){
+  const p=loadProg();
+  const scored=DATA.map(function(d){
+    const e=wp(p,d.id);
+    const t=e.c+e.x;
+    const mastered=isMastered(e);
+    const daysSince=(Date.now()-e.last)/(864e5);
+    var pri;
+    if(!t)         pri=3+Math.random()*2;
+    else if(!mastered) pri=2+(e.x/Math.max(1,t))*3+Math.random();
+    else           pri=Math.max(0,daysSince*.1-.5)+Math.random()*.3;
+    return {d:d,pri:pri};
+  });
+  scored.sort(function(a,b){ return b.pri-a.pri; });
+  return scored.slice(0,SESSION_N).map(function(s){ return s.d; });
+}
+
+// ── STATE ─────────────────────────────────
+var gs = {
+  phase:'trace', words:[], idx:0, results:[],
+  score:0, streak:0, timer:SESSION_SEC, tid:null,
+  hintCat: null  // 自動チェック結果を保持
+};
+
+// ── CANVAS ────────────────────────────────
+var CV, CX, isDrawing=false, lx=0, ly=0, cvSize=280;
+
+function initCanvas(){
+  CV = document.getElementById('drawCanvas');
+  if(!CV) return;
+  CX = CV.getContext('2d');
+  cvSize = Math.min(464, window.innerWidth - 16);
+  CV.width = CV.height = cvSize;
+  CV.style.width = CV.style.height = cvSize + 'px';
+
+  CV.addEventListener('mousedown',  function(e){ isDrawing=true; var p=cpos(e); lx=p.x; ly=p.y; cdot(p); });
+  CV.addEventListener('mousemove',  function(e){ if(isDrawing) cline(cpos(e)); });
+  CV.addEventListener('mouseup',    function(){ isDrawing=false; });
+  CV.addEventListener('mouseleave', function(){ isDrawing=false; });
+  CV.addEventListener('touchstart', function(e){ e.preventDefault(); isDrawing=true; var p=cpos(e.touches[0]); lx=p.x; ly=p.y; cdot(p); }, {passive:false});
+  CV.addEventListener('touchmove',  function(e){ e.preventDefault(); if(isDrawing) cline(cpos(e.touches[0])); }, {passive:false});
+  CV.addEventListener('touchend',   function(e){ e.preventDefault(); isDrawing=false; }, {passive:false});
+  clearCV();
+}
+
+function cpos(e){
+  var r=CV.getBoundingClientRect();
+  return { x:(e.clientX-r.left)*(CV.width/r.width), y:(e.clientY-r.top)*(CV.height/r.height) };
+}
+function inkColor(){ return gs.phase==='trace' ? 'rgba(108,99,255,0.82)' : '#1a1035'; }
+function cdot(p){ CX.beginPath(); CX.arc(p.x,p.y,2,0,Math.PI*2); CX.fillStyle=inkColor(); CX.fill(); lx=p.x; ly=p.y; }
+function cline(p){ CX.beginPath(); CX.moveTo(lx,ly); CX.lineTo(p.x,p.y); CX.strokeStyle=inkColor(); CX.lineWidth=4; CX.lineCap='round'; CX.lineJoin='round'; CX.stroke(); lx=p.x; ly=p.y; }
+
+function clearCV(){
+  if(!CX) return;
+  CX.fillStyle='#fff'; CX.fillRect(0,0,cvSize,cvSize);
+  drawGrid();
+  if(gs.phase==='trace') drawGhost();
+}
+
+function drawGrid(){
+  if(!CX) return;
+  var word=gs.words[gs.idx]; if(!word) return;
+  var n=word.w.length, cw=cvSize/n;
+  CX.save();
+  for(var i=0;i<n;i++){
+    CX.strokeStyle='rgba(180,180,220,0.55)'; CX.lineWidth=1; CX.setLineDash([]);
+    CX.strokeRect(i*cw+1,1,cw-2,cvSize-2);
+    CX.strokeStyle='rgba(180,180,220,0.3)'; CX.setLineDash([4,4]);
+    CX.beginPath(); CX.moveTo(i*cw+cw/2,1); CX.lineTo(i*cw+cw/2,cvSize-1); CX.stroke();
+    CX.beginPath(); CX.moveTo(i*cw+1,cvSize/2); CX.lineTo(i*cw+cw-1,cvSize/2); CX.stroke();
+  }
+  CX.restore();
+}
+
+function drawGhost(){
+  if(!CX) return;
+  var word=gs.words[gs.idx]; if(!word) return;
+  var chars=[].concat(Array.from(word.w)), n=chars.length, cw=cvSize/n;
+  CX.save();
+  CX.font='900 '+Math.floor(cw*.72)+'px "Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif';
+  CX.fillStyle='rgba(0,0,0,0.07)';
+  CX.textAlign='center'; CX.textBaseline='middle';
+  chars.forEach(function(ch,i){ CX.fillText(ch, cw*(i+.5), cvSize/2); });
+  CX.restore();
+}
+
+// ── AUTO-CHECK ────────────────────────────
+// ユーザーの手書きと正解フォントをピクセル比較して類似度を返す
+function autoCheck(wordStr){
+  if(!CV||!CX) return null;
+  var N=cvSize, S=24; // 24×24にダウンスケールして比較
+
+  // 正解リファレンスを描画
+  var refCV=document.createElement('canvas');
+  refCV.width=refCV.height=N;
+  var refCX=refCV.getContext('2d');
+  refCX.fillStyle='#fff'; refCX.fillRect(0,0,N,N);
+  var chars=Array.from(wordStr), n=chars.length, cw=N/n;
+  refCX.font='900 '+Math.floor(cw*.75)+'px "Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif';
+  refCX.fillStyle='#000';
+  refCX.textAlign='center'; refCX.textBaseline='middle';
+  chars.forEach(function(ch,i){ refCX.fillText(ch, cw*(i+.5), N/2); });
+
+  // 両者を S×S にダウンスケール
+  var sc=document.createElement('canvas'); sc.width=sc.height=S;
+  var scx=sc.getContext('2d');
+
+  scx.drawImage(CV, 0,0,S,S);
+  var ud=scx.getImageData(0,0,S,S).data;
+
+  scx.clearRect(0,0,S,S);
+  scx.fillStyle='#fff'; scx.fillRect(0,0,S,S);
+  scx.drawImage(refCV,0,0,S,S);
+  var rd=scx.getImageData(0,0,S,S).data;
+
+  // 2値化（グレースケール < 210 → インク）
+  var tot=S*S;
+  var ub=new Uint8Array(tot), rb=new Uint8Array(tot);
+  for(var i=0;i<tot;i++){
+    var ui=i*4;
+    ub[i]=(0.299*ud[ui]+0.587*ud[ui+1]+0.114*ud[ui+2])<210?1:0;
+    rb[i]=(0.299*rd[ui]+0.587*rd[ui+1]+0.114*rd[ui+2])<210?1:0;
+  }
+
+  // ユーザーのインク量チェック（ほぼ空なら判定なし）
+  var userTotal=0; for(var j=0;j<tot;j++) userTotal+=ub[j];
+  if(userTotal<6) return {cat:'empty'};
+
+  // リファレンスを半径2pxで膨張（手書きのずれを許容）
+  var rd2=dilate(rb,S,2);
+
+  // 再現率・適合率を計算
+  var match=0,refCnt=0,userCnt=0;
+  for(var k=0;k<tot;k++){
+    if(rd2[k]) refCnt++;
+    if(ub[k])  userCnt++;
+    if(rd2[k]&&ub[k]) match++;
+  }
+  var recall   = refCnt >0 ? match/refCnt  : 0;
+  var precision= userCnt>0 ? match/userCnt : 0;
+  var f1 = (recall+precision)>0 ? 2*recall*precision/(recall+precision) : 0;
+
+  // カテゴリ分類（閾値は手書きのばらつきを考慮して低め設定）
+  var cat = f1>=0.38 ? 'ok' : f1>=0.18 ? 'maybe' : 'ng';
+  return {cat:cat, f1:f1, recall:recall, precision:precision};
+}
+
+// バイナリ画像を半径 r で膨張
+function dilate(bin,size,r){
+  var res=new Uint8Array(size*size);
+  for(var y=0;y<size;y++){
+    for(var x=0;x<size;x++){
+      var found=false;
+      outer: for(var dy=-r;dy<=r;dy++){
+        for(var dx=-r;dx<=r;dx++){
+          var ny=y+dy, nx=x+dx;
+          if(ny>=0&&ny<size&&nx>=0&&nx<size&&bin[ny*size+nx]){ found=true; break outer; }
+        }
+      }
+      if(found) res[y*size+x]=1;
+    }
+  }
+  return res;
+}
+
+// ── SCREEN ────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+
+function showStart(){
+  if(gs.tid){ clearInterval(gs.tid); gs.tid=null; }
+  var p=loadProg();
+  document.getElementById('sTotal').textContent=Object.keys(p).length;
+  document.getElementById('sMastered').textContent=Object.values(p).filter(isMastered).length;
+  document.getElementById('sWeak').textContent=Object.values(p).filter(function(e){var t=e.c+e.x;return t>0&&!isMastered(e)&&e.x>0}).length;
+  showScreen('startScreen');
+}
+
+// ── SESSION ───────────────────────────────
+function startSession(){
+  if(gs.tid){ clearInterval(gs.tid); gs.tid=null; }
+  gs.words=selectWords(); gs.idx=0; gs.results=[];
+  gs.score=0; gs.streak=0; gs.timer=SESSION_SEC;
+  showScreen('gameScreen');
+  initCanvas();
+  renderDots();
+  updateHdr();
+  gs.tid=setInterval(tick,1000);
+  showTrace();
+}
+
+function renderDots(){
+  var c=document.getElementById('pdots'); c.innerHTML='';
+  gs.words.forEach(function(_,i){
+    var d=document.createElement('div');
+    d.className='dot'+(i===0?' cur':''); d.id='dot'+i; c.appendChild(d);
+  });
+}
+
+function updateHdr(){
+  var m=Math.floor(gs.timer/60), s=gs.timer%60;
+  var pct=(gs.timer/SESSION_SEC)*100;
+  document.getElementById('timerTxt').textContent=m+':'+(s<10?'0':'')+s;
+  document.getElementById('timerTxt').className='hdr-timer'+(pct<=20?' danger':'');
+  document.getElementById('scoreTxt').textContent=gs.score;
+  document.getElementById('streakTxt').textContent=gs.streak;
+  var fill=document.getElementById('timerFill');
+  fill.style.width=pct+'%';
+  fill.className='timer-fill'+(pct<=20?' danger':pct<=40?' warn':'');
+}
+
+function tick(){
+  gs.timer--; updateHdr();
+  if(gs.timer<=0){ clearInterval(gs.tid); gs.tid=null; endSession(); }
+}
+
+// ── PHASE: TRACE ──────────────────────────
+function showTrace(){
+  gs.phase='trace';
+  var d=gs.words[gs.idx];
+  if(!d){ endSession(); return; }
+
+  var pill=document.getElementById('gPhasePill');
+  pill.textContent='📝 なぞり練習 '+(gs.idx+1)+'/'+gs.words.length;
+  pill.className='phase-pill pill-trace';
+  document.getElementById('gStreakBanner').style.display='none';
+
+  var badge=document.getElementById('gGradeBadge');
+  badge.className=d.g===5?'badge5':'badge6';
+  badge.textContent=d.g+'年生';
+  document.getElementById('gReading').textContent=d.r;
+  document.getElementById('gKanji').textContent=d.w;
+  document.getElementById('gMeaning').textContent=d.m;
+
+  document.getElementById('gWordTrace').style.display='';
+  document.getElementById('gWordWrite').style.display='none';
+  document.getElementById('gCanvasWrap').style.display='';
+  document.getElementById('gCanvasLbl').textContent='漢字をなぞってみよう（何度でもOK）';
+  document.getElementById('gCheckArea').style.display='none';
+  document.getElementById('gNextBtn').style.display='';
+  document.getElementById('gNextBtn').textContent='なぞれた！→ テストへ';
+  document.getElementById('gNextBtn').className='btn btn-primary game-next-btn';
+  clearCV();
+}
+
+// ── PHASE: WRITE ──────────────────────────
+function showWrite(){
+  gs.phase='write';
+  var d=gs.words[gs.idx];
+
+  var pill=document.getElementById('gPhasePill');
+  pill.textContent='✍️ 思い出して書こう';
+  pill.className='phase-pill pill-write';
+
+  if(gs.streak>=3){
+    var b=document.getElementById('gStreakBanner');
+    b.textContent='🔥 '+gs.streak+'連続正解中！この調子！';
+    b.style.display='';
+  } else {
+    document.getElementById('gStreakBanner').style.display='none';
+  }
+
+  document.getElementById('gWriteReading').textContent=d.r;
+  document.getElementById('gWriteMeaning').textContent=d.m;
+
+  document.getElementById('gWordTrace').style.display='none';
+  document.getElementById('gWordWrite').style.display='';
+  document.getElementById('gCanvasWrap').style.display='';
+  document.getElementById('gCanvasLbl').textContent='読み方を見て漢字を書いてみよう';
+  document.getElementById('gCheckArea').style.display='none';
+  document.getElementById('gNextBtn').style.display='';
+  document.getElementById('gNextBtn').textContent='答えを見る 👀';
+  document.getElementById('gNextBtn').className='btn btn-success game-next-btn';
+  clearCV();
+}
+
+// ── PHASE: CHECK ──────────────────────────
+function showCheck(){
+  gs.phase='check';
+  var d=gs.words[gs.idx];
+
+  // スナップショット取得（キャンバス非表示前に）
+  var snap=(CV&&CX)?CV.toDataURL():null;
+
+  // 自動チェック実行
+  var result=autoCheck(d.w);
+
+  var pill=document.getElementById('gPhasePill');
+  pill.textContent='🔍 答え合わせ';
+  pill.className='phase-pill pill-check';
+  document.getElementById('gStreakBanner').style.display='none';
+
+  document.getElementById('gCheckKanji').textContent=d.w;
+  document.getElementById('gCheckInfo') && (document.getElementById('gCheckInfo').textContent=d.r+'｜'+d.m);
+
+  var snapImg=document.getElementById('gCheckSnap');
+  if(snap){ snapImg.src=snap; snapImg.style.display='block'; }
+  else { snapImg.style.display='none'; }
+
+  // ヒント結果を保存（judge()で参照する）
+  gs.hintCat = result ? result.cat : null;
+
+  // ヒント表示
+  var bubble=document.getElementById('gHintBubble');
+  var icon=document.getElementById('gHintIcon');
+  var txt=document.getElementById('gHintText');
+  var okBtn=document.getElementById('judgeOk');
+  var ngBtn=document.getElementById('judgeNg');
+
+  if(!result||result.cat==='empty'){
+    bubble.className='hint-bubble hint-neutral';
+    icon.textContent='✏️';
+    txt.textContent='書いてから確認しよう！';
+    okBtn.style.opacity='1'; ngBtn.style.opacity='1';
+  } else if(result.cat==='ok'){
+    bubble.className='hint-bubble hint-ok';
+    icon.textContent='✨';
+    txt.textContent='たぶん書けてる！';
+    okBtn.style.opacity='1'; ngBtn.style.opacity='0.55';
+  } else if(result.cat==='maybe'){
+    bubble.className='hint-bubble hint-maybe';
+    icon.textContent='🤔';
+    txt.textContent='もう一度確かめてみよう';
+    okBtn.style.opacity='1'; ngBtn.style.opacity='1';
+  } else {
+    bubble.className='hint-bubble hint-ng';
+    icon.textContent='📖';
+    txt.textContent='正解と見比べてみよう';
+    okBtn.style.opacity='0.55'; ngBtn.style.opacity='1';
+  }
+
+  document.getElementById('gWordTrace').style.display='none';
+  document.getElementById('gWordWrite').style.display='none';
+  document.getElementById('gCanvasWrap').style.display='none';
+  document.getElementById('gCheckArea').style.display='';
+  document.getElementById('gNextBtn').style.display='none';
+
+  okBtn.disabled=false; ngBtn.disabled=false;
+}
+
+// ── JUDGE ─────────────────────────────────
+function judge(ok){
+  document.getElementById('judgeOk').disabled=true;
+  document.getElementById('judgeNg').disabled=true;
+
+  // empty/ng のとき○を押しても苦手扱いにする
+  var overridden = false;
+  if(ok && (gs.hintCat==='empty' || gs.hintCat==='ng')){
+    ok = false;
+    overridden = true;
+  }
+
+  var d=gs.words[gs.idx];
+  var p=loadProg();
+  var e=wp(p,d.id);
+
+  if(ok){
+    e.c++; e.streak=(e.streak||0)+1;
+    gs.score+=100+gs.streak*10; gs.streak++;
+    showFb(gs.streak>=5?'🏆':gs.streak>=3?'🔥':'⭐');
+  } else {
+    e.x++; e.streak=0; gs.streak=0;
+    showFb(overridden?'📖':'💪');
+    var dot=document.getElementById('dot'+gs.idx);
+    if(dot){ dot.classList.add('shake'); setTimeout(function(){ dot.classList.remove('shake'); },400); }
+  }
+
+  e.last=Date.now();
+  p[d.id]=e; saveProg(p);
+  gs.results.push({d:d,ok:ok});
+
+  var dot2=document.getElementById('dot'+gs.idx);
+  if(dot2) dot2.className='dot '+(ok?'ok':'ng');
+
+  updateHdr();
+  gs.idx++;
+
+  setTimeout(function(){
+    if(gs.idx>=gs.words.length) endSession();
+    else {
+      var nd=document.getElementById('dot'+gs.idx);
+      if(nd) nd.className='dot cur';
+      showTrace();
+    }
+  }, 600);
+}
+
+// ── FEEDBACK ──────────────────────────────
+function showFb(emoji){
+  var el=document.getElementById('fbEmoji');
+  el.textContent=emoji; el.className='fb-emoji';
+  void el.offsetWidth;
+  el.className='fb-emoji fb-anim';
+}
+
+// ── END SESSION ───────────────────────────
+function endSession(){
+  if(gs.tid){ clearInterval(gs.tid); gs.tid=null; }
+  showScreen('resultScreen');
+  var okCount=gs.results.filter(function(r){ return r.ok; }).length;
+  var total=gs.results.length;
+  var pct=total?okCount/total:0;
+  var ge,gt;
+  if(pct>=.9){ge='🏆';gt='パーフェクト！すごい！！'}
+  else if(pct>=.7){ge='🌟';gt='よくできました！'}
+  else if(pct>=.5){ge='👍';gt='がんばりました！'}
+  else{ge='💪';gt='もう一度チャレンジしよう！'}
+  document.getElementById('resTitleTxt').textContent=ge+' 結果発表！';
+  document.getElementById('resScoreTxt').textContent=gs.score;
+  document.getElementById('resGradeTxt').textContent=okCount+'/'+total+' 正解　'+gt;
+  var p=loadProg();
+  document.getElementById('resList').innerHTML=gs.results.map(function(r){
+    var e=wp(p,r.d.id), lv=masteryLevel(e);
+    return '<div class="res-item"><div class="res-icon">'+(r.ok?'⭐':'✗')+'</div>'
+      +'<div class="res-info"><div class="res-kanji">'+r.d.w+'</div>'
+      +'<div class="res-reading">'+r.d.r+'　'+r.d.m+'</div></div>'
+      +'<div class="res-stars" style="color:'+(lv===3?'#ffd200':'#303060')+'">'+stars(lv)+'</div></div>';
+  }).join('');
+  if(pct>=.8) launchConfetti();
+}
+
+// ── WEAK LIST ─────────────────────────────
+function showWeak(){
+  var p=loadProg();
+  var items=DATA.map(function(d){ return {d:d,e:wp(p,d.id)}; })
+    .filter(function(x){ return x.e.c+x.e.x>0; })
+    .sort(function(a,b){
+      var ma=isMastered(a.e),mb=isMastered(b.e);
+      if(ma!==mb) return ma?1:-1;
+      return (b.e.x/Math.max(1,b.e.c+b.e.x))-(a.e.x/Math.max(1,a.e.c+a.e.x));
+    });
+  var list=document.getElementById('weakList');
+  if(!items.length){
+    list.innerHTML='<div class="empty">まだ学習した言葉がありません。<br>スタートを押して始めよう！🚀</div>';
+  } else {
+    list.innerHTML=items.map(function(item){
+      var lv=masteryLevel(item.e), m=isMastered(item.e);
+      var col=m?'#43e97b':lv>=1?'#ffd200':'#f7455d';
+      return '<div class="weak-item'+(m?' mastered':'')+'"><div class="wi-kanji" style="color:'+col+'">'+item.d.w+'</div>'
+        +'<div class="wi-info"><div class="wi-reading">'+item.d.r+'</div><div class="wi-meaning">'+item.d.m+'</div></div>'
+        +'<div class="wi-right"><div class="wi-stars" style="color:'+(m?'#ffd200':'#303060')+'">'+stars(lv)+'</div>'
+        +'<div class="wi-count">'+item.e.c+'○ '+item.e.x+'×</div></div></div>';
+    }).join('');
+  }
+  showScreen('weakScreen');
+}
+
+function resetProgress(){
+  if(confirm('学習データをすべてリセットしますか？')){ localStorage.removeItem(SKEY); showWeak(); }
+}
+
+// ── CONFETTI ──────────────────────────────
+function launchConfetti(){
+  var cv=document.createElement('canvas');
+  cv.className='confetti-canvas'; document.body.appendChild(cv);
+  var cx2=cv.getContext('2d');
+  cv.width=window.innerWidth; cv.height=window.innerHeight;
+  var colors=['#ffd200','#43e97b','#6c63ff','#f7455d','#38f9d7','#ff9a3c'];
+  var pieces=Array.from({length:60},function(){
+    return { x:Math.random()*cv.width, y:-20, vx:(Math.random()-.5)*3, vy:2+Math.random()*4,
+      r:4+Math.random()*8, angle:Math.random()*360, va:(Math.random()-.5)*8,
+      color:colors[Math.floor(Math.random()*colors.length)] };
+  });
+  var af;
+  function frame(){
+    cx2.clearRect(0,0,cv.width,cv.height);
+    var alive=false;
+    pieces.forEach(function(piece){
+      piece.x+=piece.vx; piece.y+=piece.vy; piece.angle+=piece.va; piece.vy+=.05;
+      if(piece.y<cv.height+20) alive=true;
+      cx2.save(); cx2.translate(piece.x,piece.y); cx2.rotate(piece.angle*Math.PI/180);
+      cx2.fillStyle=piece.color; cx2.fillRect(-piece.r/2,-piece.r/2,piece.r,piece.r); cx2.restore();
+    });
+    if(alive) af=requestAnimationFrame(frame); else cv.remove();
+  }
+  af=requestAnimationFrame(frame);
+  setTimeout(function(){ cancelAnimationFrame(af); if(cv.parentNode) cv.remove(); },3500);
+}
+
+// ── INIT ──────────────────────────────────
+document.getElementById('btnStart').addEventListener('click', startSession);
+document.getElementById('btnWeak').addEventListener('click', showWeak);
+document.getElementById('btnRestart').addEventListener('click', startSession);
+document.getElementById('btnHome').addEventListener('click', showStart);
+document.getElementById('btnWeakBack').addEventListener('click', showStart);
+document.getElementById('btnReset').addEventListener('click', resetProgress);
+document.getElementById('gClearBtn').addEventListener('click', clearCV);
+document.getElementById('gNextBtn').addEventListener('click', function(){
+  if(gs.phase==='trace') showWrite();
+  else if(gs.phase==='write') showCheck();
+});
+document.getElementById('judgeOk').addEventListener('click', function(){ judge(true); });
+document.getElementById('judgeNg').addEventListener('click', function(){ judge(false); });
+
+showStart();
+</script>
+</body>
+</html>
