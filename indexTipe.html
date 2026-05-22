@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="小学生が楽しく遊びながらローマ字入力を覚えられる、ブラウザベースのタイピング練習ゲームです。想（こころ）さんと一緒に宇宙を大冒険しよう！">
+  <title>想さんの宇宙大冒険 - 小学生向けローマ字タイピングゲーム</title>
+  
+  <!-- Google Fonts: Outfit と M PLUS Rounded 1c を読み込み -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  
+  <!-- CSSファイルの読み込み -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 宇宙の星屑背景用のキャンバス -->
+  <canvas id="space-bg"></canvas>
+
+  <!-- ゲームのメインコンテナ -->
+  <main id="game-container">
+    
+    <!-- ================= START SCREEN ================= -->
+    <section id="start-screen" class="screen active">
+      <div class="logo-area">
+        <span class="sub-title">たのしくローマ字をおぼえよう！</span>
+        <h1 id="main-title">想さんの<br><span class="highlight">宇宙大冒険</span></h1>
+      </div>
+
+      <div class="ship-preview-container">
+        <!-- CSSでアニメーションする宇宙船 -->
+        <div class="preview-ship">🚀</div>
+      </div>
+
+      <div class="control-panel">
+        <button id="start-button" class="action-btn pulse-anim">ぼうけんをはじめる！ (Enter) 🚀</button>
+        <div class="sound-toggle-container">
+          <label for="sound-toggle" class="sound-label">
+            <input type="checkbox" id="sound-toggle" checked>
+            <span class="custom-checkbox"></span>
+            おとをならす 🎵
+          </label>
+        </div>
+      </div>
+
+      <!-- 遊び方説明 -->
+      <div class="how-to-play">
+        <h3>📖 あそびかた</h3>
+        <ul>
+          <li>画面にでてくる「ひらがな」のローマ字をキーボードでうとう！</li>
+          <li>次にうつキーは、画面のキーボードが<span class="key-guide-color">きいろく光って</span>おしえてくれるよ！</li>
+          <li>まちがえても大丈夫！ゆっくりうってみよう。</li>
+          <li>ステージをクリアするごとに、どんどんむずかしい言葉にチャレンジできるよ！</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================= GAME PLAY SCREEN ================= -->
+    <section id="play-screen" class="screen">
+      <!-- ステータスバー -->
+      <header class="status-bar">
+        <div class="status-item" id="stage-display">
+          <span class="label">ステージ:</span>
+          <span class="value" id="current-course-name">レベル1</span>
+        </div>
+        <div class="status-item" id="score-display">
+          <span class="label">スコア:</span>
+          <span class="value" id="current-score">0</span>
+        </div>
+        <div class="status-item" id="combo-display">
+          <span class="label">コンボ:</span>
+          <span class="value" id="current-combo">0</span>
+        </div>
+        <div class="status-item" id="progress-container">
+          <span class="label">燃料ゲージ:</span>
+          <div class="fuel-bar-outer">
+            <div class="fuel-bar-inner" id="fuel-gauge" style="width: 100%;"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 宇宙空間のバトルフィールド（演出用） -->
+      <div class="battle-arena">
+        <div id="player-ship" class="game-ship">🚀</div>
+        <div id="laser-cannon"></div>
+        <div id="target-asteroid" class="game-asteroid">🪨</div>
+        <!-- 成功・失敗のポップアップテキスト用コンテナ -->
+        <div id="effect-container"></div>
+      </div>
+
+      <!-- タイピングワード表示エリア -->
+      <div class="typing-word-area">
+        <!-- ふりがな（ひらがな） -->
+        <div id="word-furigana" class="word-furigana">あいうえお</div>
+        
+        <!-- アルファベット表示 -->
+        <div id="word-roman" class="word-roman">
+          <!-- JSで動的に文字を生成し、入力済み/次入力/未入力をスパン分けする -->
+          <span class="typed">a</span><span class="current">i</span><span class="untyped">ueo</span>
+        </div>
+        
+        <!-- 日本語の意味（簡単な解説・イラスト代わりの絵文字） -->
+        <div id="word-meaning" class="word-meaning">🪐 うちゅう</div>
+      </div>
+
+      <!-- ビジュアルキーボード -->
+      <div class="keyboard-area">
+        <div class="keyboard-instruction">つぎのキー：<span id="next-key-hint" class="next-key-hint">-</span></div>
+        <div class="keyboard" id="visual-keyboard">
+          <!-- キーボードはJSで生成、またはCSSグリッドで静的に配置。今回は静的に配置し、操作しやすくします。 -->
+          <!-- 1段目 -->
+          <div class="keyboard-row">
+            <div class="key" id="key-q">Q</div><div class="key" id="key-w">W</div><div class="key" id="key-e">E</div><div class="key" id="key-r">R</div><div class="key" id="key-t">T</div><div class="key" id="key-y">Y</div><div class="key" id="key-u">U</div><div class="key" id="key-i">I</div><div class="key" id="key-o">O</div><div class="key" id="key-p">P</div><div class="key" id="key-minus" data-key="-">-</div>
+          </div>
+          <!-- 2段目 -->
+          <div class="keyboard-row">
+            <div class="key" id="key-a">A</div><div class="key" id="key-s">S</div><div class="key" id="key-d">D</div><div class="key" id="key-f">F</div><div class="key" id="key-g">G</div><div class="key" id="key-h">H</div><div class="key" id="key-j">J</div><div class="key" id="key-k">K</div><div class="key" id="key-l">L</div>
+          </div>
+          <!-- 3段目 -->
+          <div class="keyboard-row">
+            <div class="key" id="key-z">Z</div><div class="key" id="key-x">X</div><div class="key" id="key-c">C</div><div class="key" id="key-v">V</div><div class="key" id="key-b">B</div><div class="key" id="key-n">N</div><div class="key" id="key-m">M</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ゲーム内操作ボタン -->
+      <div class="game-controls">
+        <button id="pause-button" class="sub-btn">やりなおす 🔄</button>
+        <button id="quit-button" class="sub-btn">メニューへもどる 🏠</button>
+      </div>
+    </section>
+
+    <!-- ================= RESULT SCREEN ================= -->
+    <section id="result-screen" class="screen">
+      <div class="result-header">
+        <span class="sub-title">ぼうけんしゅうりょう！</span>
+        <h2 id="result-title">ちきゅうに帰還しました！ 🎉</h2>
+      </div>
+
+      <div class="result-ship-container">
+        <div class="result-ship animated-float">🚀</div>
+      </div>
+
+      <!-- 称号の表示 -->
+      <div class="rank-container">
+        <span class="rank-label">あなたのしょうごう</span>
+        <div id="result-rank" class="rank-badge">うちゅう飛行士 級</div>
+        <p id="rank-message" class="rank-message">すばらしいタイピング！この調子で宇宙一を目指そう！</p>
+      </div>
+
+      <!-- スコア詳細 -->
+      <div class="score-board">
+        <div class="score-card">
+          <span class="card-label">スコア</span>
+          <span class="card-value" id="res-score">0</span>
+        </div>
+        <div class="score-card">
+          <span class="card-label">せいかくさ</span>
+          <span class="card-value" id="res-accuracy">0%</span>
+        </div>
+        <div class="score-card">
+          <span class="card-label">さいだいコンボ</span>
+          <span class="card-value" id="res-combo">0</span>
+        </div>
+        <div class="score-card">
+          <span class="card-label">スピード (WPM)</span>
+          <span class="card-value" id="res-wpm">0</span>
+        </div>
+      </div>
+
+      <!-- アクションボタン -->
+      <div class="result-controls">
+        <button id="next-stage-button" class="action-btn pulse-anim">つぎのステージへすすむ (Enter) 🚀</button>
+        <button id="retry-button" class="action-btn pulse-anim">もういちど挑戦する (Enter) 🔄</button>
+        <button id="game-clear-button" class="action-btn pulse-anim">さいしょからあそぶ (Enter) 🏠</button>
+        <button id="back-to-menu-button" class="sub-btn">メニューへもどる 🏠</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- JSファイルの読み込み -->
+  <script src="app.js"></script>
+</body>
+</html>

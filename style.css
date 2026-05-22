@@ -1,0 +1,892 @@
+/* ==========================================================================
+   タイピングクエスト：うちゅうの大ぼうけん - スタイルシート
+   ========================================================================== */
+
+/* 変数の定義 */
+:root {
+  --bg-gradient: linear-gradient(135deg, #050515 0%, #0b0b26 50%, #1c0633 100%);
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-hover: rgba(255, 255, 255, 0.12);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+  
+  /* カラーパレット */
+  --text-main: #ffffff;
+  --text-sub: #b5b5d1;
+  --color-primary: #00f2fe; /* シアン（入力済み） */
+  --color-accent: #ff007c;  /* ピンク（決定・強調） */
+  --color-guide: #ffe600;   /* イエロー（次に入力するキー） */
+  --color-wrong: #ff3333;   /* レッド（ミス入力） */
+  --color-bg-key: rgba(255, 255, 255, 0.1);
+  
+  /* フォントファミリー */
+  --font-jp: 'M PLUS Rounded 1c', sans-serif;
+  --font-en: 'Outfit', sans-serif;
+}
+
+/* リセット */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none; /* テキスト選択を防止してゲームプレイを快適に */
+}
+
+body {
+  font-family: var(--font-jp);
+  background: #050515;
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 宇宙の背景キャンバス */
+#space-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* メインコンテナ */
+#game-container {
+  width: 95%;
+  max-width: 900px;
+  height: 90vh;
+  max-height: 750px;
+  position: relative;
+  background: var(--glass-bg);
+  border: var(--glass-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 20px;
+}
+
+/* 共通画面スタイル */
+.screen {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  overflow-y: auto;
+}
+
+.screen.active {
+  opacity: 1;
+  visibility: visible;
+  z-index: 10;
+}
+
+/* ボタンの共通スタイル */
+.action-btn {
+  font-family: var(--font-jp);
+  font-weight: 900;
+  font-size: 1.4rem;
+  padding: 14px 40px;
+  background: linear-gradient(135deg, var(--color-accent) 0%, #ff5e00 100%);
+  border: none;
+  border-radius: 50px;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(255, 0, 124, 0.4);
+  transition: transform 0.2s, box-shadow 0.2s;
+  letter-spacing: 1px;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 8px 25px rgba(255, 0, 124, 0.6);
+}
+
+.action-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.sub-btn {
+  font-family: var(--font-jp);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 10px 24px;
+  background: var(--glass-bg);
+  border: var(--glass-border);
+  border-radius: 30px;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.sub-btn:hover {
+  background: var(--glass-bg-hover);
+  transform: translateY(-1px);
+}
+
+.sub-btn:active {
+  transform: translateY(1px);
+}
+
+/* アニメーション */
+.pulse-anim {
+  animation: pulse 2s infinite ease-in-out;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.04); box-shadow: 0 8px 30px rgba(255, 0, 124, 0.7); }
+  100% { transform: scale(1); }
+}
+
+.animated-float {
+  animation: float 3s infinite ease-in-out;
+}
+
+@keyframes float {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+/* ==========================================================================
+   START SCREEN (スタート画面)
+   ========================================================================== */
+
+.logo-area {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.logo-area .sub-title {
+  font-size: 1.1rem;
+  color: var(--color-primary);
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+  letter-spacing: 2px;
+}
+
+#main-title {
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 1.2;
+  margin-top: 5px;
+  text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+#main-title .highlight {
+  background: linear-gradient(to right, #00f2fe, #ff007c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 3rem;
+  display: inline-block;
+  margin-top: 5px;
+}
+
+.ship-preview-container {
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-ship {
+  font-size: 4rem;
+  animation: float 2.5s infinite ease-in-out;
+}
+
+.difficulty-section {
+  width: 100%;
+  max-width: 760px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.difficulty-section h2 {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
+  text-align: center;
+  color: var(--text-sub);
+}
+
+.difficulty-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.diff-btn {
+  font-family: var(--font-jp);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 12px;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s;
+}
+
+.diff-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-primary);
+  transform: translateY(-2px);
+}
+
+.diff-btn.active {
+  background: rgba(0, 242, 254, 0.12);
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+}
+
+.level-badge {
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 2px 8px;
+  border-radius: 4px;
+  width: fit-content;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.diff-btn.active .level-badge {
+  background: var(--color-primary);
+  color: #050515;
+}
+
+.btn-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.btn-desc {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+}
+
+.control-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.sound-toggle-container {
+  display: flex;
+  align-items: center;
+}
+
+.sound-label {
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+  cursor: pointer;
+  color: var(--text-sub);
+}
+
+.sound-label input {
+  display: none;
+}
+
+.custom-checkbox {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--text-sub);
+  border-radius: 4px;
+  margin-right: 8px;
+  display: inline-block;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.sound-label input:checked + .custom-checkbox {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 8px rgba(0, 242, 254, 0.5);
+}
+
+.sound-label input:checked + .custom-checkbox::after {
+  content: '✓';
+  position: absolute;
+  top: -2px;
+  left: 2px;
+  color: #050515;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.how-to-play {
+  width: 100%;
+  max-width: 760px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 0.8rem;
+  color: var(--text-sub);
+}
+
+.how-to-play h3 {
+  font-size: 0.9rem;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.how-to-play ul {
+  padding-left: 18px;
+}
+
+.how-to-play li {
+  margin-bottom: 2px;
+}
+
+.key-guide-color {
+  color: var(--color-guide);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   GAME PLAY SCREEN (プレイ画面)
+   ========================================================================== */
+
+/* ステータスバー */
+.status-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 10px 20px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.status-item .label {
+  color: var(--text-sub);
+  margin-right: 6px;
+}
+
+.status-item .value {
+  font-family: var(--font-en);
+  font-weight: 800;
+  color: var(--color-primary);
+  font-size: 1.2rem;
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
+}
+
+#stage-display .value {
+  font-family: var(--font-jp);
+  font-size: 1rem;
+}
+
+/* 燃料ゲージ */
+#progress-container {
+  flex-grow: 1;
+  max-width: 250px;
+  margin-left: 20px;
+}
+
+.fuel-bar-outer {
+  flex-grow: 1;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.fuel-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, #ff007c, #ffe600, #00f2fe);
+  border-radius: 6px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+}
+
+/* バトルアリーナ（演出エリア） */
+.battle-arena {
+  width: 100%;
+  height: 100px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  margin: 10px 0;
+}
+
+.game-ship {
+  font-size: 2.2rem;
+  position: absolute;
+  left: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  transition: transform 0.1s ease;
+}
+
+.game-ship.shield-active::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: -5px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 3px solid var(--color-primary);
+  background: rgba(0, 242, 254, 0.15);
+  box-shadow: 0 0 15px var(--color-primary);
+  animation: shieldPulse 0.4s infinite alternate;
+}
+
+@keyframes shieldPulse {
+  0% { transform: scale(0.95); opacity: 0.6; }
+  100% { transform: scale(1.05); opacity: 1; }
+}
+
+.game-asteroid {
+  font-size: 2.5rem;
+  position: absolute;
+  right: 50px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  transition: transform 0.2s, right 0.5s ease-out;
+}
+
+/* レーザー光線 */
+.laser {
+  position: absolute;
+  height: 4px;
+  background: linear-gradient(90deg, rgba(0, 242, 254, 0.1), var(--color-primary));
+  box-shadow: 0 0 8px var(--color-primary);
+  border-radius: 2px;
+  z-index: 3;
+  animation: shootLaser 0.25s linear forwards;
+}
+
+@keyframes shootLaser {
+  0% { left: 80px; width: 10px; }
+  100% { left: calc(100% - 90px); width: 80px; opacity: 0; }
+}
+
+/* ポップアップテキストエフェクト */
+.pop-effect {
+  position: absolute;
+  font-weight: 900;
+  font-size: 1.1rem;
+  pointer-events: none;
+  animation: popUp 0.8s ease-out forwards;
+  z-index: 10;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+}
+
+@keyframes popUp {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+  20% { transform: translate(-50%, -80%) scale(1.2); opacity: 1; }
+  100% { transform: translate(-50%, -120%) scale(1); opacity: 0; }
+}
+
+/* タイピングワードエリア */
+.typing-word-area {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 20px;
+  border: var(--glass-border);
+  padding: 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 130px;
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+}
+
+.word-furigana {
+  font-size: 1.5rem;
+  color: var(--text-sub);
+  letter-spacing: 4px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.word-roman {
+  font-family: var(--font-en);
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: 4px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.word-roman span {
+  display: inline-block;
+  position: relative;
+}
+
+/* 入力済み文字 */
+.word-roman .typed {
+  color: var(--color-primary);
+  text-shadow: 0 0 15px rgba(0, 242, 254, 0.8);
+}
+
+/* 現在入力すべき文字 */
+.word-roman .current {
+  color: var(--color-guide);
+  text-shadow: 0 0 15px rgba(255, 230, 0, 0.8);
+  border-bottom: 4px solid var(--color-guide);
+  animation: blinkBorder 0.6s infinite alternate;
+}
+
+@keyframes blinkBorder {
+  0% { border-color: transparent; }
+  100% { border-color: var(--color-guide); }
+}
+
+/* 未入力文字 */
+.word-roman .untyped {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.word-meaning {
+  font-size: 0.95rem;
+  color: var(--color-primary);
+  background: rgba(0, 242, 254, 0.1);
+  padding: 4px 16px;
+  border-radius: 20px;
+  margin-top: 10px;
+  font-weight: 700;
+  border: 1px solid rgba(0, 242, 254, 0.2);
+}
+
+/* ビジュアルキーボード */
+.keyboard-area {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.keyboard-instruction {
+  font-size: 0.9rem;
+  color: var(--text-sub);
+}
+
+.next-key-hint {
+  font-family: var(--font-en);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--color-guide);
+  text-shadow: 0 0 8px rgba(255, 230, 0, 0.5);
+  text-transform: uppercase;
+}
+
+.keyboard {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.key {
+  font-family: var(--font-en);
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: var(--color-bg-key);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: var(--text-main);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.1s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* ガイド中のキー（次に入力する） */
+.key.guide {
+  background: rgba(255, 230, 0, 0.35);
+  border: 2px solid var(--color-guide);
+  color: var(--color-guide);
+  box-shadow: 0 0 15px rgba(255, 230, 0, 0.6);
+  transform: scale(1.05);
+  z-index: 2;
+}
+
+/* 押された瞬間のキー */
+.key.active {
+  background: rgba(0, 242, 254, 0.4);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: 0 0 12px rgba(0, 242, 254, 0.6);
+  transform: scale(0.95);
+}
+
+/* ミスキー時のキー */
+.key.wrong {
+  background: rgba(255, 51, 51, 0.4);
+  border-color: var(--color-wrong);
+  color: white;
+  box-shadow: 0 0 12px rgba(255, 51, 51, 0.6);
+  animation: shake 0.15s ease-in-out infinite alternate;
+}
+
+@keyframes shake {
+  0% { transform: translateX(-2px); }
+  100% { transform: translateX(2px); }
+}
+
+/* アクションキーなど特別なキーサイズ（今回は文字のみなので念のため） */
+.key[id="key-minus"] {
+  font-size: 1.2rem;
+}
+
+/* ゲームコントロール */
+.game-controls {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  width: 100%;
+}
+
+/* ==========================================================================
+   RESULT SCREEN (リザルト画面)
+   ========================================================================== */
+
+.result-header {
+  text-align: center;
+  margin-top: 10px;
+}
+
+.result-header .sub-title {
+  font-size: 1rem;
+  color: var(--color-accent);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+#result-title {
+  font-size: 2.2rem;
+  font-weight: 900;
+}
+
+.result-ship-container {
+  height: 80px;
+  display: flex;
+  align-items: center;
+}
+
+.result-ship {
+  font-size: 3.5rem;
+}
+
+/* 称号 */
+.rank-container {
+  text-align: center;
+  background: rgba(255, 255, 255, 0.04);
+  border: var(--glass-border);
+  border-radius: 16px;
+  padding: 12px 24px;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.rank-label {
+  font-size: 0.85rem;
+  color: var(--text-sub);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.rank-badge {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--color-guide);
+  text-shadow: 0 0 15px rgba(255, 230, 0, 0.5);
+  margin-bottom: 6px;
+  animation: pulseRank 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes pulseRank {
+  0% { transform: scale(0.98); }
+  100% { transform: scale(1.02); text-shadow: 0 0 20px rgba(255, 230, 0, 0.8); }
+}
+
+.rank-message {
+  font-size: 0.85rem;
+  color: var(--text-sub);
+  line-height: 1.4;
+}
+
+/* スコアボード */
+.score-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 680px;
+}
+
+.score-card {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.card-label {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+  margin-bottom: 2px;
+}
+
+.card-value {
+  font-family: var(--font-en);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.result-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   RESPONSIVE DESIGN (レスポンシブ対応)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  #game-container {
+    height: 98vh;
+    padding: 12px;
+    border-radius: 16px;
+  }
+  
+  .screen {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+  
+  #main-title {
+    font-size: 2rem;
+  }
+  
+  #main-title .highlight {
+    font-size: 2.2rem;
+  }
+  
+  .difficulty-buttons {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  
+  .diff-btn {
+    padding: 8px 12px;
+  }
+  
+  .word-roman {
+    font-size: 2.2rem;
+  }
+  
+  .key {
+    width: 32px;
+    height: 36px;
+    font-size: 0.9rem;
+    border-radius: 6px;
+  }
+  
+  .keyboard-row {
+    gap: 4px;
+  }
+  
+  .score-board {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  
+  .battle-arena {
+    height: 80px;
+  }
+  
+  .game-ship {
+    font-size: 1.8rem;
+    left: 20px;
+  }
+  
+  .game-asteroid {
+    font-size: 2rem;
+    right: 25px;
+  }
+}
+
+@media (max-height: 600px) {
+  #game-container {
+    height: 98vh;
+  }
+  
+  .battle-arena {
+    display: none; /* 極端に縦が狭い場合はアリーナを非表示にしてプレイアビリティを確保 */
+  }
+  
+  .typing-word-area {
+    min-height: 90px;
+    padding: 8px;
+  }
+  
+  .word-roman {
+    font-size: 2rem;
+  }
+}

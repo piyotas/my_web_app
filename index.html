@@ -19,6 +19,7 @@
             --card-border: rgba(255, 255, 255, 0.1);
             --glow-cyan: #06b6d4;
             --glow-pink: #f43f5e;
+            --glow-amber: #f59e0b;
         }
 
         * {
@@ -129,6 +130,11 @@
             border-color: var(--glow-pink);
         }
 
+        .card-typing-quest:hover {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.35);
+            border-color: var(--glow-amber);
+        }
+
         .app-icon {
             font-size: 54px;
             margin-bottom: 15px;
@@ -237,13 +243,12 @@
                     <p class="app-desc">毎日の修行で漢字をマスター！10分間でキミの限界に挑戦だ。</p>
                 </a>
 
-                <!-- 将来追加用スロット 1 -->
-                <div class="app-card coming-soon">
+                <!-- アプリ3：想さんの宇宙大冒険 タイピング練習 -->
+                <a href="indexTipe.html" class="app-card card-typing-quest">
                     <span class="app-icon">🚀</span>
-                    <div class="app-title">NEXT APP</div>
-                    <p class="app-desc">新しいアプリを開発中！どんなゲームが登場するかお楽しみに。</p>
-                    <span class="tag-soon">COMING SOON</span>
-                </div>
+                    <div class="app-title">タイピング宇宙大冒険</div>
+                    <p class="app-desc">ローマ字入力で宇宙を冒険！ステージを進めながら、楽しくタイピングを練習しよう。</p>
+                </a>
 
                 <!-- 将来追加用スロット 2 -->
                 <div class="app-card coming-soon">
